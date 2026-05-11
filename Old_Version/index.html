@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>n8n Cheat Sheet V2</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #F25C78; --lime: #C8F135; --bg: #0f0f12;
+    --card: #17171c; --card2: #1e1e25; --card3: #25252f;
+    --text: #f0f0f0; --muted: #888; --border: #2a2a35;
+    --orange: #FF9F43; --blue: #6EC6F5; --purple: #A78BFA;
+    --teal: #2DD4BF; --yellow: #FFD166; --cyan: #22D3EE;
+    --indigo: #818CF8; --pink2: #F472B6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Syne', sans-serif;
+    padding: 2rem; min-width: 960px;
+  }
+
+  header { text-align: center; margin-bottom: 2.5rem; }
+  h1 { font-size: 3rem; font-weight: 800; letter-spacing: -2px; }
+  h1 .n8n { color: var(--pink); }
+  h1 .cs { color: var(--lime); }
+  .subtitle {
+    font-family: 'Space Mono', monospace; font-size: 0.72rem;
+    color: var(--muted); margin-top: 0.4rem; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .v2-badge {
+    display: inline-block; background: var(--lime); color: #111;
+    font-family: 'Space Mono', monospace; font-size: 0.6rem; font-weight: 700;
+    padding: 0.15rem 0.6rem; border-radius: 20px; letter-spacing: 2px;
+    margin-left: 0.6rem; vertical-align: middle; text-transform: uppercase;
+  }
+
+  /* GRID */
+  .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.2rem; max-width: 1300px; margin: 0 auto; }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+
+  /* CARD */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.3rem; position: relative; overflow: hidden;
+  }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .card.pink::before   { background: var(--pink); }
+  .card.lime::before   { background: var(--lime); }
+  .card.orange::before { background: var(--orange); }
+  .card.blue::before   { background: var(--blue); }
+  .card.purple::before { background: var(--purple); }
+  .card.teal::before   { background: var(--teal); }
+  .card.dual::before   { background: linear-gradient(90deg, var(--pink) 50%, var(--lime) 50%); }
+
+  .card-label {
+    font-size: 0.58rem; font-family: 'Space Mono', monospace;
+    text-transform: uppercase; letter-spacing: 3px; margin-bottom: 0.7rem;
+  }
+  .card.pink .card-label   { color: var(--pink); }
+  .card.lime .card-label   { color: var(--lime); }
+  .card.orange .card-label { color: var(--orange); }
+  .card.blue .card-label   { color: var(--blue); }
+  .card.purple .card-label { color: var(--purple); }
+  .card.teal .card-label   { color: var(--teal); }
+  .card.dual .card-label   { color: var(--pink); }
+  .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; }
+
+  /* SECTION SEP */
+  .section-sep { grid-column: span 3; display: flex; align-items: center; gap: 1rem; margin: 0.3rem 0 0; }
+  .section-sep span { font-family: 'Space Mono', monospace; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 3px; color: var(--muted); white-space: nowrap; }
+  .section-sep::before, .section-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* NODE ROW — clickable */
+  .node-row {
+    display: flex; align-items: center; gap: 0.7rem;
+    padding: 0.42rem 0.5rem; border-bottom: 1px solid var(--border);
+    cursor: pointer; border-radius: 6px; transition: background 0.15s;
+    position: relative;
+  }
+  .node-row:last-child { border-bottom: none; }
+  .node-row:hover { background: var(--card3); }
+  .node-row.clickable::after {
+    content: '›';
+    position: absolute; right: 8px;
+    color: var(--muted); font-size: 1rem;
+    transition: color 0.15s, transform 0.15s;
+  }
+  .node-row.clickable:hover::after { color: var(--lime); transform: translateX(2px); }
+
+  .node-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .node-icon svg { width: 15px; height: 15px; }
+
+  .node-name { font-weight: 700; font-size: 0.78rem; min-width: 130px; flex-shrink: 0; }
+  .node-desc { font-size: 0.71rem; color: #aaa; line-height: 1.4; }
+
+  /* ICON HELPERS */
+  .bg-red    { background: rgba(242,92,120,0.15); }
+  .bg-green  { background: rgba(200,241,53,0.12); }
+  .bg-blue   { background: rgba(110,198,245,0.13); }
+  .bg-orange { background: rgba(255,159,67,0.13); }
+  .bg-purple { background: rgba(167,139,250,0.13); }
+  .bg-teal   { background: rgba(45,212,191,0.13); }
+  .bg-yellow { background: rgba(255,209,102,0.13); }
+  .bg-pink2  { background: rgba(244,114,182,0.13); }
+  .bg-indigo { background: rgba(129,140,248,0.13); }
+  .bg-cyan   { background: rgba(34,211,238,0.13); }
+
+  .ic-red    { color: var(--pink); }
+  .ic-green  { color: var(--lime); }
+  .ic-blue   { color: var(--blue); }
+  .ic-orange { color: var(--orange); }
+  .ic-purple { color: var(--purple); }
+  .ic-teal   { color: var(--teal); }
+  .ic-yellow { color: var(--yellow); }
+  .ic-pink2  { color: var(--pink2); }
+  .ic-indigo { color: var(--indigo); }
+  .ic-cyan   { color: var(--cyan); }
+
+  /* 3-COL NODE GRID */
+  .node-grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; }
+
+  /* AGENT */
+  .agent-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+  .agent-core { background: var(--card2); border: 2px solid var(--pink); border-radius: 10px; padding: 0.6rem 1.5rem; font-weight: 700; color: var(--pink); font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+  .agent-sub { display: flex; gap: 0.6rem; justify-content: center; }
+  .agent-block { background: var(--lime); color: #111; border-radius: 8px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.75rem; text-align: center; }
+  .agent-block small { display: block; font-weight: 400; font-size: 0.6rem; opacity: 0.7; }
+  .tools-wrap { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+  .tool-chip { background: var(--card2); border: 1px solid var(--border); border-radius: 20px; padding: 0.2rem 0.6rem; font-size: 0.63rem; font-family: 'Space Mono', monospace; color: var(--muted); }
+
+  /* PROMPT */
+  .prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.8rem; }
+  .prompt-item { background: var(--card2); border-radius: 7px; padding: 0.6rem; border-left: 3px solid var(--pink); }
+  .prompt-item.l { border-left-color: var(--lime); }
+  .prompt-item.o { border-left-color: var(--orange); }
+  .prompt-item.b { border-left-color: var(--blue); }
+  .prompt-item .lbl { font-size: 0.58rem; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 0.2rem; }
+  .prompt-item .val { font-size: 0.8rem; font-weight: 600; }
+
+  /* PITFALLS */
+  .pitfall { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.45rem 0.6rem; background: var(--card2); border-radius: 8px; margin-bottom: 0.35rem; }
+  .pitfall-num { width: 20px; height: 20px; background: var(--pink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: 700; flex-shrink: 0; font-family: 'Space Mono', monospace; }
+  .pitfall-text { font-size: 0.73rem; color: #ccc; line-height: 1.4; }
+
+  /* EXPRESSIONS */
+  .expr-list { display: flex; flex-direction: column; gap: 0.42rem; }
+  .expr-row { display: grid; grid-template-columns: 105px 1fr; gap: 0.5rem; align-items: center; }
+  .expr-type { font-size: 0.63rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .expr-code { background: #0a0a10; border: 1px solid var(--border); border-radius: 5px; padding: 0.28rem 0.6rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--lime); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: border-color 0.15s; }
+  .expr-code:hover { border-color: var(--lime); }
+
+  /* NODE SETTINGS */
+  .err-item { display: grid; grid-template-columns: 165px 1fr; gap: 0.5rem; padding: 0.42rem 0.5rem; background: var(--card2); border-radius: 6px; font-size: 0.72rem; align-items: center; margin-bottom: 0.35rem; }
+  .err-item span:first-child { font-weight: 700; color: var(--pink); }
+  .err-item span:last-child { color: #aaa; }
+
+  /* BEST PRACTICES */
+  .bp-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.7rem; }
+  .bp-item { background: var(--card2); border-radius: 8px; padding: 0.7rem; }
+  .bp-item .ico { font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .bp-item .ttl { font-weight: 700; font-size: 0.78rem; margin-bottom: 0.2rem; }
+  .bp-item .dsc { font-size: 0.68rem; color: var(--muted); }
+
+  /* ═══════════════════════════════
+     MODAL / POP-UP
+  ═══════════════════════════════ */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    z-index: 1000; align-items: center; justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; width: 560px; max-width: 95vw;
+    max-height: 85vh; overflow: hidden;
+    display: flex; flex-direction: column;
+    animation: modalIn 0.2s ease;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    display: flex; align-items: center; gap: 0.9rem;
+    padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .modal-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .modal-icon svg { width: 22px; height: 22px; }
+
+  .modal-header-text { flex: 1; }
+  .modal-node-name { font-size: 1.1rem; font-weight: 800; }
+  .modal-node-cat { font-size: 0.62rem; font-family: 'Space Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 0.1rem; }
+
+  .modal-close {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; width: 32px; height: 32px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 1.1rem; transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--border); color: var(--text); }
+
+  .modal-body { padding: 1.4rem; overflow-y: auto; flex: 1; }
+
+  .modal-desc {
+    font-size: 0.82rem; color: #bbb; line-height: 1.6;
+    margin-bottom: 1.2rem; padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-section-title {
+    font-size: 0.6rem; font-family: 'Space Mono', monospace;
+    text-transform: uppercase; letter-spacing: 3px; color: var(--muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .field-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.2rem; }
+
+  .field-item {
+    background: var(--card2); border-radius: 10px; padding: 0.9rem 1rem;
+    border-left: 3px solid var(--border);
+  }
+  .field-item.required { border-left-color: var(--pink); }
+  .field-item.optional { border-left-color: var(--border); }
+
+  .field-top { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+  .field-name { font-weight: 700; font-size: 0.82rem; }
+  .field-badge {
+    font-size: 0.55rem; font-family: 'Space Mono', monospace;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 0.1rem 0.5rem; border-radius: 20px;
+  }
+  .field-badge.req { background: rgba(242,92,120,0.2); color: var(--pink); }
+  .field-badge.opt { background: rgba(136,136,136,0.15); color: var(--muted); }
+
+  .field-desc { font-size: 0.75rem; color: #aaa; line-height: 1.5; margin-bottom: 0.5rem; }
+
+  .field-how {
+    background: #0a0a10; border-radius: 7px; padding: 0.6rem 0.8rem;
+    font-size: 0.72rem; color: var(--lime); line-height: 1.5;
+    font-family: 'Space Mono', monospace;
+  }
+  .field-how::before { content: '→ '; color: var(--muted); }
+
+  .modal-tip {
+    background: rgba(200,241,53,0.07); border: 1px solid rgba(200,241,53,0.2);
+    border-radius: 8px; padding: 0.7rem 0.9rem;
+    font-size: 0.74rem; color: #ccc; line-height: 1.5;
+    margin-top: 0.4rem;
+  }
+  .modal-tip::before { content: '💡 '; }
+
+  .modal-link {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    color: var(--blue); text-decoration: none; margin-top: 0.8rem;
+    padding: 0.4rem 0.7rem; background: rgba(110,198,245,0.08);
+    border: 1px solid rgba(110,198,245,0.2); border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .modal-link:hover { background: rgba(110,198,245,0.15); }
+
+  footer { text-align: center; margin-top: 2rem; font-family: 'Space Mono', monospace; font-size: 0.62rem; color: #444; letter-spacing: 2px; }
+  footer a { color: var(--pink); text-decoration: none; }
+
+  /* ── JS BUTTON ── */
+  .js-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    margin-top: 1rem;
+    background: rgba(255,209,102,0.1); border: 1px solid rgba(255,209,102,0.3);
+    border-radius: 8px; padding: 0.5rem 0.9rem;
+    font-family: 'Space Mono', monospace; font-size: 0.68rem;
+    color: var(--yellow); cursor: pointer; transition: all 0.18s;
+    font-weight: 700; letter-spacing: 0.5px;
+  }
+  .js-btn:hover { background: rgba(255,209,102,0.18); border-color: var(--yellow); transform: translateY(-1px); }
+  .js-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+  /* ── JS MODAL (large) ── */
+  .modal-js {
+    width: 780px; max-width: 96vw; max-height: 90vh;
+  }
+
+  /* JS Modal nav tabs */
+  .js-tabs {
+    display: flex; gap: 0.3rem; padding: 0 1.4rem;
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .js-tab {
+    padding: 0.6rem 0.9rem; font-family: 'Space Mono', monospace;
+    font-size: 0.62rem; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .js-tab:hover { color: var(--text); }
+  .js-tab.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+
+  /* JS sections */
+  .js-section { display: none; }
+  .js-section.active { display: block; }
+
+  /* concept blocks */
+  .js-concept {
+    margin-bottom: 1.4rem; padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .js-concept:last-child { border-bottom: none; margin-bottom: 0; }
+
+  .js-concept-title {
+    font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .js-concept-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--yellow); flex-shrink: 0;
+  }
+
+  .js-concept-sub {
+    font-size: 0.72rem; color: var(--muted); margin-bottom: 0.7rem;
+  }
+
+  .js-code-block {
+    background: #0a0a10; border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.8rem 1rem; font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; line-height: 1.8; margin-bottom: 0.5rem;
+    overflow-x: auto; white-space: pre;
+  }
+
+  .js-code-block .cm  { color: #555; }         /* comment */
+  .js-code-block .kw  { color: #A78BFA; }       /* keyword */
+  .js-code-block .str { color: #C8F135; }        /* string */
+  .js-code-block .num { color: #FF9F43; }        /* number */
+  .js-code-block .fn  { color: #6EC6F5; }        /* function */
+  .js-code-block .var { color: #f0f0f0; }        /* variable */
+  .js-code-block .op  { color: #F25C78; }        /* operator / key */
+  .js-code-block .n8n { color: #FFD166; }        /* n8n variables */
+
+  .js-arrow {
+    display: flex; align-items: flex-start; gap: 0.6rem;
+    padding: 0.5rem 0.7rem; background: rgba(200,241,53,0.05);
+    border-left: 3px solid var(--lime); border-radius: 0 6px 6px 0;
+    font-size: 0.73rem; color: #ccc; line-height: 1.5; margin-top: 0.4rem;
+  }
+  .js-arrow .arrow { color: var(--lime); font-size: 1rem; flex-shrink: 0; }
+
+  .js-n8n-badge {
+    display: inline-block; background: rgba(255,209,102,0.15);
+    border: 1px solid rgba(255,209,102,0.3); border-radius: 4px;
+    padding: 0.05rem 0.4rem; font-size: 0.6rem;
+    color: var(--yellow); font-family: 'Space Mono', monospace;
+    margin-left: 0.4rem; vertical-align: middle;
+  }
+
+  .diff-table {
+    width: 100%; border-collapse: collapse; font-size: 0.74rem;
+    margin-top: 0.5rem;
+  }
+  .diff-table th {
+    padding: 0.5rem 0.8rem; text-align: left;
+    font-family: 'Space Mono', monospace; font-size: 0.6rem;
+    text-transform: uppercase; letter-spacing: 2px; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .diff-table td {
+    padding: 0.55rem 0.8rem; border-bottom: 1px solid #1e1e25;
+    vertical-align: top; line-height: 1.5;
+  }
+  .diff-table tr:last-child td { border-bottom: none; }
+  .diff-table .th-js  { color: var(--yellow); }
+  .diff-table .th-json { color: var(--orange); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ MODAL ═══════════════ -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon" id="modal-icon"></div>
+      <div class="modal-header-text">
+        <div class="modal-node-name" id="modal-name"></div>
+        <div class="modal-node-cat" id="modal-cat"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE ═══════════════ -->
+<header>
+  <h1><span class="n8n">n8n</span> <span class="cs">Cheat Sheet</span> <span class="v2-badge">V2</span></h1>
+  <p class="subtitle">Cliquez sur un nœud pour voir sa configuration détaillée</p>
+</header>
+
+<div class="grid">
+
+  <!-- ══ SECTION 1 ══ -->
+  <div class="section-sep span3"><span>Architecture &amp; Agent IA</span></div>
+
+  <div class="card pink">
+    <div class="card-label">Architecture</div>
+    <div class="card-title">Structure AI Agent</div>
+    <div class="agent-wrap">
+      <div class="agent-core">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 15h.01M12 15h.01M16 15h.01"/></svg>
+        AI Agent (Tools Agent)
+      </div>
+      <div class="agent-sub">
+        <div class="agent-block">AI Model<small>1:1 — requis</small></div>
+        <div class="agent-block">Memory<small>1:N</small></div>
+        <div class="agent-block">Tools<small>1:N</small></div>
+      </div>
+      <div class="tools-wrap">
+        <span class="tool-chip">OpenAI</span><span class="tool-chip">Claude</span><span class="tool-chip">Mistral</span>
+        <span class="tool-chip">Notion</span><span class="tool-chip">Calendar</span><span class="tool-chip">WhatsApp</span>
+        <span class="tool-chip">MCP Client</span><span class="tool-chip">SerpAPI</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card lime">
+    <div class="card-label">System Message</div>
+    <div class="card-title">Construire un System Prompt</div>
+    <div class="prompt-grid">
+      <div class="prompt-item"><div class="lbl">Persona</div><div class="val">Rôle de l'agent</div></div>
+      <div class="prompt-item l"><div class="lbl">Task</div><div class="val">Ce qu'il doit faire</div></div>
+      <div class="prompt-item o"><div class="lbl">Context</div><div class="val">Objectif global</div></div>
+      <div class="prompt-item b"><div class="lbl">Format</div><div class="val">Format de l'output</div></div>
+    </div>
+    <div style="background:#0a0a10;border-radius:7px;padding:0.7rem;font-family:'Space Mono',monospace;font-size:0.65rem;color:#aaa;line-height:1.8;">
+      <span style="color:var(--lime)">Persona :</span> Tu es un assistant commercial…<br>
+      <span style="color:var(--lime)">Task :</span> Réponds aux demandes clients…<br>
+      <span style="color:var(--lime)">Context :</span> Pour une boutique e-commerce…<br>
+      <span style="color:var(--lime)">Format :</span> Réponse courte, bullet points
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-label">Agents IA</div>
+    <div class="card-title">5 Pièges à éviter</div>
+    <div class="pitfall"><div class="pitfall-num">1</div><div class="pitfall-text">System prompt vague — définir clairement le rôle</div></div>
+    <div class="pitfall"><div class="pitfall-num">2</div><div class="pitfall-text">Trop d'outils d'un coup → l'agent se perd</div></div>
+    <div class="pitfall"><div class="pitfall-num">3</div><div class="pitfall-text">Négliger la mémoire (contextuelle vs persistante)</div></div>
+    <div class="pitfall"><div class="pitfall-num">4</div><div class="pitfall-text">Ignorer les limites LLM : hallucinations, contexte</div></div>
+    <div class="pitfall"><div class="pitfall-num">5</div><div class="pitfall-text">Déployer sans tester les cas limites et erreurs</div></div>
+  </div>
+
+  <!-- ══ SECTION 2 — TRIGGERS (pas de popup) ══ -->
+  <div class="section-sep span3"><span>Nœuds Déclencheurs</span></div>
+
+  <div class="card pink span3">
+    <div class="card-label">Triggers</div>
+    <div class="card-title">Trigger Nodes — Départ du workflow</div>
+    <div class="node-grid3">
+      <div class="node-row"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="node-name ic-red">Manual</div><div class="node-desc">Exécution manuelle par l'utilisateur</div></div>
+      <div class="node-row"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></div><div class="node-name ic-green">Schedule</div><div class="node-desc">Exécute à intervalles définis (cron)</div></div>
+      <div class="node-row"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div><div class="node-name ic-blue">Form</div><div class="node-desc">Données soumises via un formulaire</div></div>
+      <div class="node-row"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="node-name ic-purple">Chat</div><div class="node-desc">Déclenché par message (Telegram, WhatsApp…)</div></div>
+      <div class="node-row"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="node-name ic-orange">Webhook</div><div class="node-desc">Requête HTTP entrante d'un système externe</div></div>
+      <div class="node-row"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div class="node-name ic-teal">Workflow Trigger</div><div class="node-desc">Appelé depuis un autre workflow</div></div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3 — CORE NODES (avec popup) ══ -->
+  <div class="section-sep span3"><span>Core Nodes</span></div>
+
+  <div class="card lime">
+    <div class="card-label">Traitement de données</div>
+    <div class="card-title">Core Nodes — Données</div>
+
+    <div class="node-row clickable" onclick="openModal('edit-fields')">
+      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+      <div class="node-name ic-green">Edit Fields</div>
+      <div class="node-desc">Créer / modifier des champs (Set)</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('filter')">
+      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46"/></svg></div>
+      <div class="node-name ic-orange">Filter</div>
+      <div class="node-desc">Filtrer les items selon des conditions</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('merge')">
+      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg></div>
+      <div class="node-name ic-blue">Merge</div>
+      <div class="node-desc">Combiner deux flux de données</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('aggregate')">
+      <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
+      <div class="node-name ic-purple">Aggregate</div>
+      <div class="node-desc">Regrouper et résumer des données</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('http')">
+      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+      <div class="node-name ic-orange">HTTP Request</div>
+      <div class="node-desc">Appeler n'importe quelle API externe</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('code')">
+      <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg></div>
+      <div class="node-name ic-purple">Code</div>
+      <div class="node-desc">JavaScript personnalisé</div>
+    </div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-label">Logique &amp; Contrôle</div>
+    <div class="card-title">Core Nodes — Logique</div>
+
+    <div class="node-row clickable" onclick="openModal('if')">
+      <div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg></div>
+      <div class="node-name ic-red">IF</div>
+      <div class="node-desc">Bifurcation conditionnelle</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('loop')">
+      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+      <div class="node-name ic-orange">Loop Over Items</div>
+      <div class="node-desc">Itérer sur des items</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('split')">
+      <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
+      <div class="node-name ic-purple">Split Out</div>
+      <div class="node-desc">Éclater un tableau en items</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('wait')">
+      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div>
+      <div class="node-name ic-blue">Wait</div>
+      <div class="node-desc">Mettre le workflow en pause</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('remove-dup')">
+      <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg></div>
+      <div class="node-name ic-teal">Remove Duplicates</div>
+      <div class="node-desc">Supprimer les doublons</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('stop-error')">
+      <div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+      <div class="node-name ic-red">Stop &amp; Error</div>
+      <div class="node-desc">Stopper / générer une erreur</div>
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-label">Fichiers &amp; I/O</div>
+    <div class="card-title">Core Nodes — I/O</div>
+
+    <div class="node-row clickable" onclick="openModal('extract-file')">
+      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg></div>
+      <div class="node-name ic-blue">Extract from File</div>
+      <div class="node-desc">Extraire données d'un fichier</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('convert-file')">
+      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M12 12v6"/><path d="M9 15l3-3 3 3"/></svg></div>
+      <div class="node-name ic-green">Convert to File</div>
+      <div class="node-desc">Convertir données en fichier</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('sort')">
+      <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 6l4-3 4 3"/><path d="M8 18l4 3 4-3"/></svg></div>
+      <div class="node-name ic-teal">Sort</div>
+      <div class="node-desc">Trier les données par critère</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('summarize')">
+      <div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+      <div class="node-name ic-yellow">Summarize</div>
+      <div class="node-desc">Résumer, compter, calculer</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('limit')">
+      <div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div>
+      <div class="node-name ic-yellow">Limit</div>
+      <div class="node-desc">Limiter le nombre d'items</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('crypto')">
+      <div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+      <div class="node-name ic-red">Crypto</div>
+      <div class="node-desc">Chiffrer, hacher, signer</div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4 — AI NODES ══ -->
+  <div class="section-sep span3"><span>Nœuds IA — LangChain</span></div>
+
+  <div class="card purple span3">
+    <div class="card-label">Intelligence Artificielle</div>
+    <div class="card-title">AI Nodes — Agents, Chaînes &amp; Mémoire</div>
+    <div class="node-grid3">
+
+      <div class="node-row clickable" onclick="openModal('ai-agent')">
+        <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 15h.01M12 15h.01M16 15h.01"/></svg></div>
+        <div class="node-name ic-purple">AI Agent</div>
+        <div class="node-desc">Agent autonome avec outils</div>
+      </div>
+
+      <div class="node-row clickable" onclick="openModal('basic-llm')">
+        <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="node-name ic-blue">Basic LLM Chain</div>
+        <div class="node-desc">Appel simple à un LLM</div>
+      </div>
+
+      <div class="node-row clickable" onclick="openModal('summarization-chain')">
+        <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+        <div class="node-name ic-teal">Summarization Chain</div>
+        <div class="node-desc">Résumer des documents longs</div>
+      </div>
+
+      <div class="node-row clickable" onclick="openModal('info-extractor')">
+        <div class="node-icon bg-pink2"><svg viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <div class="node-name ic-pink2">Information Extractor</div>
+        <div class="node-desc">Extraire infos structurées</div>
+      </div>
+
+      <div class="node-row clickable" onclick="openModal('text-classifier')">
+        <div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <div class="node-name ic-yellow">Text Classifier</div>
+        <div class="node-desc">Classer un texte en catégories</div>
+      </div>
+
+      <div class="node-row clickable" onclick="openModal('vector-store')">
+        <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <div class="node-name ic-orange">Vector Store</div>
+        <div class="node-desc">Stocker / requêter des embeddings</div>
+      </div>
+
+      <div class="node-row clickable" onclick="openModal('guardrails')">
+        <div class="node-icon bg-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="node-name ic-indigo">Guardrails</div>
+        <div class="node-desc">Sécuriser les sorties du LLM</div>
+      </div>
+
+      <div class="node-row clickable" onclick="openModal('chat-memory')">
+        <div class="node-icon bg-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div>
+        <div class="node-name ic-cyan">Chat Memory Manager</div>
+        <div class="node-desc">Gérer la mémoire de conversation</div>
+      </div>
+
+      <div class="node-row clickable" onclick="openModal('doc-loader')">
+        <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div>
+        <div class="node-name ic-green">Document Loader</div>
+        <div class="node-desc">Charger des docs (PDF, CSV…)</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SECTION 5 — INTEGRATIONS ══ -->
+  <div class="section-sep span3"><span>Intégrations Populaires</span></div>
+
+  <div class="card blue">
+    <div class="card-label">Google &amp; Productivité</div>
+    <div class="card-title">Intégrations — G Suite</div>
+
+    <div class="node-row clickable" onclick="openModal('google-sheets')">
+      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+      <div class="node-name ic-green">Google Sheets</div>
+      <div class="node-desc">Lire / écrire dans des feuilles</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('gmail')">
+      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+      <div class="node-name ic-blue">Gmail</div>
+      <div class="node-desc">Envoyer / recevoir des emails</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('google-calendar')">
+      <div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      <div class="node-name ic-yellow">Google Calendar</div>
+      <div class="node-desc">Créer / lire des événements</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('google-drive')">
+      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+      <div class="node-name ic-orange">Google Drive</div>
+      <div class="node-desc">Gérer fichiers et dossiers</div>
+    </div>
+  </div>
+
+  <div class="card teal">
+    <div class="card-label">Communication</div>
+    <div class="card-title">Intégrations — Messaging</div>
+
+    <div class="node-row clickable" onclick="openModal('telegram')">
+      <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="node-name ic-teal">Telegram</div>
+      <div class="node-desc">Envoyer / recevoir messages bot</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('whatsapp')">
+      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21 16.92z"/></svg></div>
+      <div class="node-name ic-green">WhatsApp</div>
+      <div class="node-desc">Messaging WhatsApp Business</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('slack')">
+      <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+      <div class="node-name ic-purple">Slack</div>
+      <div class="node-desc">Messages dans des canaux</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('discord')">
+      <div class="node-icon bg-pink2"><svg viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+      <div class="node-name ic-pink2">Discord</div>
+      <div class="node-desc">Messages et webhooks Discord</div>
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-label">Outils &amp; Bases de données</div>
+    <div class="card-title">Intégrations — Business</div>
+
+    <div class="node-row clickable" onclick="openModal('notion')">
+      <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+      <div class="node-name ic-teal">Notion</div>
+      <div class="node-desc">Pages et bases de données</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('github')">
+      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></div>
+      <div class="node-name ic-blue">GitHub</div>
+      <div class="node-desc">Issues, repos, PRs</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('airtable')">
+      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+      <div class="node-name ic-orange">Airtable</div>
+      <div class="node-desc">Base de données no-code</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('stripe')">
+      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <div class="node-name ic-green">Stripe</div>
+      <div class="node-desc">Paiements et abonnements</div>
+    </div>
+
+    <div class="node-row clickable" onclick="openModal('mysql')">
+      <div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+      <div class="node-name ic-red">MySQL / Postgres</div>
+      <div class="node-desc">Requêtes SQL sur BDD</div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 6 ══ -->
+  <div class="section-sep span3"><span>Expressions · Configuration · Best Practices</span></div>
+
+  <div class="card lime">
+    <div class="card-label">Données dynamiques</div>
+    <div class="card-title">Expressions n8n</div>
+    <div class="expr-list">
+      <div class="expr-row"><span class="expr-type">basic</span><span class="expr-code">{{ $json["key"] }}</span></div>
+      <div class="expr-row"><span class="expr-type">node nomination</span><span class="expr-code">{{ $node["nodeName"].json["v"] }}</span></div>
+      <div class="expr-row"><span class="expr-type">date</span><span class="expr-code">{{ $now.format('yyyy-MM-dd') }}</span></div>
+      <div class="expr-row"><span class="expr-type">condition</span><span class="expr-code">{{ $json["price"] > 100 }}</span></div>
+      <div class="expr-row"><span class="expr-type">ternary</span><span class="expr-code">{{ $json["p"] > 100 ? "cher" : "cheap" }}</span></div>
+      <div class="expr-row"><span class="expr-type">méthodes</span><span class="expr-code">$jmespath() / $fromAI() / $max()</span></div>
+      <div class="expr-row"><span class="expr-type">metadata</span><span class="expr-code">$execution / $prevNode / $now</span></div>
+    </div>
+    <div style="margin-top:0.7rem;font-size:0.62rem;font-family:'Space Mono',monospace;color:var(--muted);">
+      Types : String · Number · Boolean · Array · Object
+    </div>
+    <button class="js-btn" onclick="openJSModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+      JavaScript Bases — comprendre le code n8n
+    </button>
+  </div>
+
+  <div class="card blue">
+    <div class="card-label">Configuration</div>
+    <div class="card-title">Node Settings &amp; Erreurs</div>
+    <div class="err-item"><span>Always Output Data</span><span>Retourne un item vide ⚠️ risque boucle IF</span></div>
+    <div class="err-item"><span>Execute Once</span><span>Traite seulement le 1er item</span></div>
+    <div class="err-item"><span>Retry On Fail</span><span>Réessaie jusqu'au succès</span></div>
+    <div class="err-item"><span>Notes</span><span>Mémo affiché dans le flow</span></div>
+    <div style="font-size:0.68rem;font-weight:700;color:var(--blue);margin:0.6rem 0 0.4rem;">Gestion des erreurs</div>
+    <div class="err-item"><span>Stop Workflow</span><span>Stoppe tout à l'erreur</span></div>
+    <div class="err-item"><span>Continue</span><span>Continue avec dernière donnée valide</span></div>
+    <div class="err-item" style="margin-bottom:0;"><span>Continue (error output)</span><span>Passe l'erreur au nœud suivant</span></div>
+  </div>
+
+  <div class="card dual">
+    <div class="card-label">Workflow</div>
+    <div class="card-title">Best Practices</div>
+    <div class="bp-grid">
+      <div class="bp-item"><div class="ico">🏷️</div><div class="ttl">Nommer les nœuds</div><div class="dsc">Noms clairs, pas "Node 1"</div></div>
+      <div class="bp-item"><div class="ico">🧪</div><div class="ttl">Tester d'abord</div><div class="dsc">Manuel avant activation</div></div>
+      <div class="bp-item"><div class="ico">📝</div><div class="ttl">Sticky Notes</div><div class="dsc">Documenter les sections</div></div>
+      <div class="bp-item"><div class="ico">🔀</div><div class="ttl">Sous-agents</div><div class="dsc">Déléguer les tâches complexes</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Sources : <a href="https://docs.n8n.io/">docs.n8n.io</a> · <a href="https://www.youtube.com/@THEYO_">youtube/@THEYO_</a> · <a href="https://www.youtube.com/watch?v=XPVY1yXwxwY">youtube/Shubham Sharma</a></p>
+</footer>
+
+<script>
+const nodes = {
+  // ── CORE NODES ──────────────────────────────────────────────────
+  'edit-fields': {
+    name: 'Edit Fields (Set)', cat: 'Core Node — Données', color: '#C8F135',
+    iconBg: 'rgba(200,241,53,0.12)', iconColor: '#C8F135',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    desc: 'Permet de créer de nouveaux champs, modifier des valeurs existantes ou renommer des propriétés dans chaque item qui passe dans le nœud.',
+    fields: [
+      { name: 'Mode', req: true, desc: 'Choisir entre "Manual Mapping" (définir champ par champ) ou "JSON" (écrire directement le JSON de sortie).', how: 'Sélectionner dans le menu déroulant du nœud' },
+      { name: 'Field Name', req: true, desc: 'Le nom du champ à créer ou modifier.', how: 'Taper le nom souhaité, ou utiliser une expression {{ $json["existingField"] }}' },
+      { name: 'Value', req: true, desc: 'La valeur à assigner au champ. Peut être une valeur fixe ou une expression dynamique.', how: 'Basculer en mode "Expression" pour utiliser {{ $json["autreChamp"] }}' },
+      { name: 'Include Other Fields', req: false, desc: 'Si activé, conserve tous les champs existants en plus des nouveaux.', how: 'Cocher l\'option dans le panneau du nœud' }
+    ],
+    tip: 'Utiliser "Include Other Fields" pour ne pas perdre les données qui arrivent du nœud précédent.'
+  },
+
+  'filter': {
+    name: 'Filter', cat: 'Core Node — Logique', color: '#FF9F43',
+    iconBg: 'rgba(255,159,67,0.13)', iconColor: '#FF9F43',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46"/></svg>',
+    desc: 'Filtre les items selon des conditions. Seuls les items qui satisfont les conditions passent vers le nœud suivant.',
+    fields: [
+      { name: 'Conditions', req: true, desc: 'Définir une ou plusieurs conditions (Field, Operation, Value). Ex : $json["status"] = "active".', how: 'Cliquer "+ Add condition" et remplir les trois colonnes' },
+      { name: 'Combine', req: false, desc: 'Combiner plusieurs conditions avec AND (toutes vraies) ou OR (au moins une vraie).', how: 'Choisir AND/OR dans le menu en haut des conditions' }
+    ],
+    tip: 'Tester la condition sur un item d\'exemple avant d\'activer le workflow.'
+  },
+
+  'merge': {
+    name: 'Merge', cat: 'Core Node — Données', color: '#6EC6F5',
+    iconBg: 'rgba(110,198,245,0.13)', iconColor: '#6EC6F5',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg>',
+    desc: 'Combine deux flux de données provenant de branches différentes en un seul flux.',
+    fields: [
+      { name: 'Mode', req: true, desc: 'Append (empiler les items), Combine (fusionner par clé), Keep Key Matches, etc.', how: 'Sélectionner dans le menu déroulant "Mode"' },
+      { name: 'Property Name', req: false, desc: 'En mode Combine, la clé commune sur laquelle baser la fusion (ex: "id").', how: 'Taper le nom du champ qui sert de clé de jointure' }
+    ],
+    tip: 'En mode Append, les items des deux entrées sont simplement empilés. En mode Combine, ils sont fusionnés par clé.'
+  },
+
+  'aggregate': {
+    name: 'Aggregate', cat: 'Core Node — Données', color: '#A78BFA',
+    iconBg: 'rgba(167,139,250,0.13)', iconColor: '#A78BFA',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>',
+    desc: 'Regroupe plusieurs items en un seul, en agrégeant les valeurs (liste, concaténation, somme…).',
+    fields: [
+      { name: 'Aggregate', req: true, desc: 'Choisir "All Item Data" (tout regrouper) ou "Individual Fields" (champ par champ).', how: 'Sélectionner dans le menu déroulant principal' },
+      { name: 'Field to Aggregate', req: true, desc: 'Le champ dont on veut agréger les valeurs.', how: 'Taper le nom du champ ou utiliser une expression' },
+      { name: 'Output Field Name', req: false, desc: 'Nom du champ de sortie contenant les valeurs agrégées.', how: 'Laisser vide pour garder le nom d\'origine ou saisir un nouveau nom' }
+    ],
+    tip: 'Idéal pour transformer un tableau de résultats en une seule liste exploitable par le nœud suivant.'
+  },
+
+  'http': {
+    name: 'HTTP Request', cat: 'Core Node — I/O', color: '#FF9F43',
+    iconBg: 'rgba(255,159,67,0.13)', iconColor: '#FF9F43',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    desc: 'Envoie des requêtes HTTP vers n\'importe quelle API. C\'est le nœud universel pour toute API sans connecteur natif.',
+    fields: [
+      { name: 'Method', req: true, desc: 'Méthode HTTP : GET, POST, PUT, PATCH, DELETE.', how: 'Sélectionner dans le menu déroulant' },
+      { name: 'URL', req: true, desc: 'L\'endpoint de l\'API à appeler. Ex : https://api.exemple.com/v1/data.', how: 'Copier l\'URL depuis la documentation de l\'API cible' },
+      { name: 'Authentication', req: false, desc: 'Type d\'auth : None, Basic, Bearer Token, OAuth2, API Key…', how: 'Choisir le type et remplir les identifiants dans une Credential n8n' },
+      { name: 'Headers', req: false, desc: 'En-têtes HTTP supplémentaires (Content-Type, Authorization…).', how: 'Cliquer "+ Add Header" et saisir clé/valeur' },
+      { name: 'Body', req: false, desc: 'Corps de la requête pour POST/PUT. Format JSON, Form Data ou Raw.', how: 'Activer "Send Body" et choisir le format JSON' },
+      { name: 'Query Parameters', req: false, desc: 'Paramètres passés dans l\'URL (?key=value).', how: 'Cliquer "+ Add Parameter"' }
+    ],
+    tip: 'Activer "Retry On Fail" dans les settings du nœud pour les APIs instables.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/'
+  },
+
+  'code': {
+    name: 'Code', cat: 'Core Node — I/O', color: '#A78BFA',
+    iconBg: 'rgba(167,139,250,0.13)', iconColor: '#A78BFA',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>',
+    desc: 'Exécute du code JavaScript (ou Python) personnalisé dans le workflow. Accès complet aux données des items via $input.',
+    fields: [
+      { name: 'Language', req: true, desc: 'JavaScript ou Python (Python nécessite une config serveur supplémentaire).', how: 'Sélectionner dans le menu déroulant en haut du nœud' },
+      { name: 'Mode', req: true, desc: '"Run Once for All Items" ou "Run Once for Each Item".', how: 'Choisir selon si votre logique traite tous les items ensemble ou un par un' },
+      { name: 'Code', req: true, desc: 'Le code à exécuter. Retourner les items avec return $input.all() modifié ou return [{json: {...}}].', how: 'Écrire directement dans l\'éditeur. Variables disponibles : $input, $json, $items, $node' }
+    ],
+    tip: 'Utiliser console.log() pour déboguer — les logs apparaissent dans l\'onglet "Logs" lors du test.'
+  },
+
+  'if': {
+    name: 'IF', cat: 'Core Node — Logique', color: '#F25C78',
+    iconBg: 'rgba(242,92,120,0.15)', iconColor: '#F25C78',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg>',
+    desc: 'Crée une bifurcation dans le workflow. Les items qui satisfont la condition vont sur la sortie "true", les autres sur "false".',
+    fields: [
+      { name: 'Conditions', req: true, desc: 'Une ou plusieurs conditions à évaluer. Ex : $json["age"] > 18.', how: 'Cliquer "+ Add Condition", choisir le champ, l\'opérateur et la valeur' },
+      { name: 'Combine', req: false, desc: 'AND (toutes les conditions vraies) ou OR (au moins une vraie).', how: 'Sélectionner AND ou OR entre les conditions' }
+    ],
+    tip: 'Brancher les deux sorties (true et false) pour ne perdre aucun item. Laisser une sortie non connectée stoppe silencieusement les items.'
+  },
+
+  'loop': {
+    name: 'Loop Over Items', cat: 'Core Node — Logique', color: '#FF9F43',
+    iconBg: 'rgba(255,159,67,0.13)', iconColor: '#FF9F43',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    desc: 'Traite les items un par un dans une boucle. Indispensable pour les opérations qui ne peuvent pas traiter plusieurs items simultanément.',
+    fields: [
+      { name: 'Batch Size', req: true, desc: 'Nombre d\'items traités par lot. Mettre 1 pour traiter item par item.', how: 'Saisir un entier. Défaut : 1' }
+    ],
+    tip: 'Connecter la sortie "loop" vers les nœuds de traitement, et la sortie "done" vers la suite du workflow.'
+  },
+
+  'split': {
+    name: 'Split Out', cat: 'Core Node — Logique', color: '#A78BFA',
+    iconBg: 'rgba(167,139,250,0.13)', iconColor: '#A78BFA',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+    desc: 'Transforme un champ tableau (array) en items individuels. Par exemple, transformer un tableau de 10 emails en 10 items séparés.',
+    fields: [
+      { name: 'Field To Split Out', req: true, desc: 'Le nom du champ contenant le tableau à éclater.', how: 'Taper le nom du champ. Ex : "emails" ou "results"' },
+      { name: 'Include', req: false, desc: 'Inclure tous les autres champs dans chaque item résultant.', how: 'Cocher "Include All Other Fields"' }
+    ],
+    tip: 'Vérifier que le champ est bien un Array avant d\'utiliser ce nœud, sinon il produira une erreur.'
+  },
+
+  'wait': {
+    name: 'Wait', cat: 'Core Node — Logique', color: '#6EC6F5',
+    iconBg: 'rgba(110,198,245,0.13)', iconColor: '#6EC6F5',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>',
+    desc: 'Met le workflow en pause pendant une durée définie ou jusqu\'à réception d\'un webhook de reprise.',
+    fields: [
+      { name: 'Resume', req: true, desc: 'Mode de reprise : "After time interval" (délai fixe) ou "On webhook call" (attente active).', how: 'Sélectionner dans le menu déroulant' },
+      { name: 'Amount / Unit', req: true, desc: 'Si mode "time interval" : la durée et l\'unité (secondes, minutes, heures, jours).', how: 'Saisir un nombre et choisir l\'unité' }
+    ],
+    tip: 'En production, les exécutions en attente sont stockées et reprennent même après un redémarrage du serveur.'
+  },
+
+  'remove-dup': {
+    name: 'Remove Duplicates', cat: 'Core Node — Données', color: '#2DD4BF',
+    iconBg: 'rgba(45,212,191,0.13)', iconColor: '#2DD4BF',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>',
+    desc: 'Supprime les items dupliqués en se basant sur la valeur d\'un ou plusieurs champs.',
+    fields: [
+      { name: 'Operation', req: true, desc: '"Remove Items Seen in Previous Executions" ou "Remove Duplicate Input Items".', how: 'Sélectionner le mode selon votre cas d\'usage' },
+      { name: 'Compare', req: true, desc: 'Le(s) champ(s) sur lesquels comparer les items. Ex : "id" ou "email".', how: 'Taper le nom du champ de référence' }
+    ],
+    tip: 'En mode "Previous Executions", n8n mémorise les valeurs déjà vues entre les exécutions — idéal pour les triggers récurrents.'
+  },
+
+  'stop-error': {
+    name: 'Stop & Error', cat: 'Core Node — Logique', color: '#F25C78',
+    iconBg: 'rgba(242,92,120,0.15)', iconColor: '#F25C78',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>',
+    desc: 'Arrête volontairement le workflow et génère un message d\'erreur personnalisé. Utile pour valider des données en entrée.',
+    fields: [
+      { name: 'Error Type', req: true, desc: '"Stop And Error" (arrêt avec erreur) ou "Stop And Success" (arrêt sans erreur).', how: 'Sélectionner dans le menu déroulant' },
+      { name: 'Error Message', req: true, desc: 'Message d\'erreur personnalisé affiché dans les logs.', how: 'Saisir le message ou utiliser une expression dynamique' }
+    ],
+    tip: 'Combiner avec un nœud IF pour valider les données avant de les traiter : données invalides → Stop & Error.'
+  },
+
+  'extract-file': {
+    name: 'Extract from File', cat: 'Core Node — I/O', color: '#6EC6F5',
+    iconBg: 'rgba(110,198,245,0.13)', iconColor: '#6EC6F5',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>',
+    desc: 'Extrait les données d\'un fichier binaire (CSV, Excel, JSON, XML, HTML…) et les convertit en items n8n.',
+    fields: [
+      { name: 'Operation', req: true, desc: 'Type de fichier : CSV, Spreadsheet (Excel/ODS), JSON, XML, HTML, iCal…', how: 'Choisir selon le format du fichier en entrée' },
+      { name: 'Binary Property', req: true, desc: 'Nom de la propriété binaire contenant le fichier. Généralement "data".', how: 'Vérifier le nom dans l\'output du nœud précédent (souvent "data")' },
+      { name: 'Options', req: false, desc: 'Pour CSV : délimiteur, encodage, première ligne comme header.', how: 'Déplier la section "Options" pour les réglages avancés' }
+    ],
+    tip: 'Le fichier doit arriver en tant que données binaires. Utiliser un nœud HTTP Request ou Read/Write Files pour le récupérer.'
+  },
+
+  'convert-file': {
+    name: 'Convert to File', cat: 'Core Node — I/O', color: '#C8F135',
+    iconBg: 'rgba(200,241,53,0.12)', iconColor: '#C8F135',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>',
+    desc: 'Convertit des données JSON en fichier binaire (CSV, Excel, JSON, XML…). Inverse du nœud Extract from File.',
+    fields: [
+      { name: 'Operation', req: true, desc: 'Format de sortie : CSV, Spreadsheet, JSON, HTML, iCal…', how: 'Sélectionner le format souhaité' },
+      { name: 'Binary Property Name', req: true, desc: 'Nom de la propriété binaire de sortie. Par défaut "data".', how: 'Laisser "data" ou personnaliser pour identifier le fichier' },
+      { name: 'File Name', req: false, desc: 'Nom du fichier généré avec son extension.', how: 'Ex : rapport_{{ $now.format("yyyy-MM-dd") }}.csv' }
+    ],
+    tip: 'Enchaîner avec un nœud Email ou Google Drive pour envoyer ou stocker le fichier généré.'
+  },
+
+  'sort': {
+    name: 'Sort', cat: 'Core Node — I/O', color: '#2DD4BF',
+    iconBg: 'rgba(45,212,191,0.13)', iconColor: '#2DD4BF',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+    desc: 'Trie les items selon la valeur d\'un ou plusieurs champs, en ordre croissant ou décroissant.',
+    fields: [
+      { name: 'Sort By', req: true, desc: 'Le champ sur lequel trier. Ex : "date", "name", "price".', how: 'Taper le nom du champ ou utiliser une expression' },
+      { name: 'Order', req: true, desc: 'Ascending (A→Z, 0→9) ou Descending (Z→A, 9→0).', how: 'Sélectionner dans le menu déroulant' }
+    ],
+    tip: 'Possible d\'ajouter plusieurs critères de tri avec "+ Add Sort Rule".'
+  },
+
+  'summarize': {
+    name: 'Summarize', cat: 'Core Node — I/O', color: '#FFD166',
+    iconBg: 'rgba(255,209,102,0.13)', iconColor: '#FFD166',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+    desc: 'Agrège des valeurs numériques ou textuelles (count, sum, average, min, max, concat…) sur un ensemble d\'items.',
+    fields: [
+      { name: 'Aggregation', req: true, desc: 'L\'opération : Count, Sum, Average, Min, Max, Concatenate.', how: 'Choisir l\'opération dans le menu déroulant' },
+      { name: 'Field', req: true, desc: 'Le champ sur lequel appliquer l\'agrégation.', how: 'Taper le nom du champ numérique ou texte' },
+      { name: 'Group By', req: false, desc: 'Regrouper les résultats par valeur d\'un champ. Ex : par "category".', how: 'Activer "Group By" et saisir le champ de regroupement' }
+    ],
+    tip: 'Sans Group By, produit un seul item avec la valeur agrégée de tous les items.'
+  },
+
+  'limit': {
+    name: 'Limit', cat: 'Core Node — I/O', color: '#FFD166',
+    iconBg: 'rgba(255,209,102,0.13)', iconColor: '#FFD166',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>',
+    desc: 'Limite le nombre d\'items qui passent dans la suite du workflow.',
+    fields: [
+      { name: 'Max Items', req: true, desc: 'Le nombre maximum d\'items à laisser passer.', how: 'Saisir un entier. Ex : 10 pour les 10 premiers items' },
+      { name: 'Keep', req: false, desc: '"First Items" (garder les premiers) ou "Last Items" (garder les derniers).', how: 'Sélectionner dans le menu déroulant' }
+    ],
+    tip: 'Utile combiné avec Sort pour obtenir le "Top 10" d\'une liste.'
+  },
+
+  'crypto': {
+    name: 'Crypto', cat: 'Core Node — I/O', color: '#F25C78',
+    iconBg: 'rgba(242,92,120,0.15)', iconColor: '#F25C78',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>',
+    desc: 'Applique des opérations cryptographiques sur des données : hachage, HMAC, chiffrement, génération UUID.',
+    fields: [
+      { name: 'Action', req: true, desc: 'Hash, HMAC, Sign, Generate UUID.', how: 'Sélectionner l\'action souhaitée' },
+      { name: 'Type', req: true, desc: 'Algorithme : MD5, SHA256, SHA512, bcrypt…', how: 'Choisir l\'algo dans la liste' },
+      { name: 'Value', req: true, desc: 'La valeur à traiter.', how: 'Taper la valeur ou utiliser {{ $json["password"] }}' },
+      { name: 'Secret / Key', req: false, desc: 'La clé secrète pour HMAC ou la clé de chiffrement.', how: 'Stocker dans une Credential n8n pour ne pas l\'exposer dans le workflow' }
+    ],
+    tip: 'Ne jamais écrire la clé secrète en dur — utiliser une variable d\'environnement ou une Credential.'
+  },
+
+  // ── AI NODES ────────────────────────────────────────────────────
+  'ai-agent': {
+    name: 'AI Agent', cat: 'AI Node — LangChain', color: '#A78BFA',
+    iconBg: 'rgba(167,139,250,0.13)', iconColor: '#A78BFA',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 15h.01M12 15h.01M16 15h.01"/></svg>',
+    desc: 'Le nœud central d\'un agent autonome. Il orchestre un LLM avec des outils pour accomplir des tâches complexes en plusieurs étapes.',
+    fields: [
+      { name: 'System Prompt', req: true, desc: 'Les instructions qui définissent le comportement de l\'agent (Persona, Task, Context, Format).', how: 'Rédiger dans la section "System Message". Suivre le format PTCF : Persona / Task / Context / Format' },
+      { name: 'Chat Model', req: true, desc: 'Connecter un sous-nœud LLM (OpenAI, Anthropic Claude, Mistral…).', how: 'Cliquer le point de connexion "Chat Model" et ajouter un nœud LLM avec ses credentials' },
+      { name: 'Memory', req: false, desc: 'Connecter un sous-nœud mémoire pour conserver le contexte de conversation.', how: 'Ajouter un nœud "Window Buffer Memory" ou "Postgres Chat Memory" sur le point "Memory"' },
+      { name: 'Tools', req: false, desc: 'Les outils que l\'agent peut utiliser (Notion, Calendar, HTTP Request, sous-agents…).', how: 'Connecter des nœuds Tool sur le point "Tool" — l\'agent choisit lui-même quand les utiliser' },
+      { name: 'User Message', req: true, desc: 'Le message entrant de l\'utilisateur, généralement depuis un nœud Chat Trigger.', how: 'Connecter un nœud "Chat Trigger" ou passer {{ $json["message"] }} en expression' }
+    ],
+    tip: 'Commencer avec 2-3 outils maximum. Plus il y a d\'outils, plus le LLM peut se perdre. Ajouter progressivement.',
+    link: 'https://docs.n8n.io/advanced-ai/langchain/agent-node/'
+  },
+
+  'basic-llm': {
+    name: 'Basic LLM Chain', cat: 'AI Node — LangChain', color: '#6EC6F5',
+    iconBg: 'rgba(110,198,245,0.13)', iconColor: '#6EC6F5',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    desc: 'Version simplifiée de l\'AI Agent : envoie un prompt à un LLM et récupère la réponse. Pas d\'outils ni de mémoire.',
+    fields: [
+      { name: 'Chat Model', req: true, desc: 'Connecter un nœud LLM (OpenAI Chat Model, Anthropic…).', how: 'Ajouter le nœud LLM avec la clé API dans ses credentials' },
+      { name: 'Prompt', req: true, desc: 'Le prompt envoyé au LLM. Peut être dynamique avec des expressions.', how: 'Utiliser {{ $json["texte"] }} pour injecter des données dynamiques' },
+      { name: 'System Message', req: false, desc: 'Instructions système pour personnaliser le comportement du LLM.', how: 'Rédiger dans la section "Options > System Message"' }
+    ],
+    tip: 'Idéal pour les tâches simples (reformulation, traduction, classification simple) sans avoir besoin d\'un agent complet.'
+  },
+
+  'summarization-chain': {
+    name: 'Summarization Chain', cat: 'AI Node — LangChain', color: '#2DD4BF',
+    iconBg: 'rgba(45,212,191,0.13)', iconColor: '#2DD4BF',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8z"/></svg>',
+    desc: 'Résume des documents longs en utilisant des stratégies avancées (map-reduce, refine) pour contourner la limite de contexte des LLMs.',
+    fields: [
+      { name: 'Chat Model', req: true, desc: 'Connecter un nœud LLM capable de traiter de longs textes.', how: 'Choisir un modèle avec une grande fenêtre de contexte (GPT-4 Turbo, Claude…)' },
+      { name: 'Summarization Method', req: true, desc: '"Map Reduce" (parallèle, rapide) ou "Refine" (itératif, plus précis).', how: 'Choisir "Map Reduce" pour la vitesse, "Refine" pour la qualité' },
+      { name: 'Text to Summarize', req: true, desc: 'Le texte long à résumer.', how: 'Utiliser {{ $json["content"] }} ou connecter un nœud Document Loader' }
+    ],
+    tip: '"Map Reduce" découpe le texte en chunks, les résume séparément puis combine. Meilleur pour les très longs documents.'
+  },
+
+  'info-extractor': {
+    name: 'Information Extractor', cat: 'AI Node — LangChain', color: '#F472B6',
+    iconBg: 'rgba(244,114,182,0.13)', iconColor: '#F472B6',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    desc: 'Extrait des informations structurées (JSON) depuis un texte non structuré en utilisant un LLM. Ex : extraire nom, email, téléphone d\'un message.',
+    fields: [
+      { name: 'Chat Model', req: true, desc: 'Connecter un nœud LLM.', how: 'OpenAI GPT-4 recommandé pour la précision d\'extraction' },
+      { name: 'Text', req: true, desc: 'Le texte source depuis lequel extraire les informations.', how: 'Utiliser {{ $json["email_body"] }} ou toute source texte' },
+      { name: 'Schema Type', req: true, desc: 'Définir le schéma JSON des données à extraire (champs et types).', how: 'Choisir "Define Below" et décrire chaque champ attendu avec son type' }
+    ],
+    tip: 'Plus le schéma est précis et les exemples nombreux, meilleure sera l\'extraction. Tester sur plusieurs types de messages.'
+  },
+
+  'text-classifier': {
+    name: 'Text Classifier', cat: 'AI Node — LangChain', color: '#FFD166',
+    iconBg: 'rgba(255,209,102,0.13)', iconColor: '#FFD166',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
+    desc: 'Classe un texte dans une ou plusieurs catégories prédéfinies via un LLM. Chaque catégorie correspond à une sortie distincte du nœud.',
+    fields: [
+      { name: 'Chat Model', req: true, desc: 'Connecter un nœud LLM.', how: 'Ajouter le sous-nœud LLM avec ses credentials' },
+      { name: 'Input Text', req: true, desc: 'Le texte à classifier.', how: 'Utiliser {{ $json["message"] }}' },
+      { name: 'Categories', req: true, desc: 'Les catégories de classification. Chaque catégorie crée une sortie.', how: 'Cliquer "+ Add Category" et nommer chaque catégorie clairement (ex : "urgent", "support", "commercial")' }
+    ],
+    tip: 'Nommer les catégories avec des noms explicites — le LLM s\'appuie sur le nom et la description pour classifier correctement.'
+  },
+
+  'vector-store': {
+    name: 'Vector Store', cat: 'AI Node — LangChain', color: '#FF9F43',
+    iconBg: 'rgba(255,159,67,0.13)', iconColor: '#FF9F43',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    desc: 'Stocke et recherche des documents via des embeddings vectoriels. Base du RAG (Retrieval-Augmented Generation).',
+    fields: [
+      { name: 'Operation Mode', req: true, desc: '"Insert" (ajouter des documents) ou "Retrieve" (chercher des docs similaires).', how: 'Choisir selon l\'étape du pipeline RAG' },
+      { name: 'Vector Store', req: true, desc: 'La base vectorielle : Pinecone, Qdrant, Supabase, PGVector, In-Memory…', how: 'Ajouter le sous-nœud correspondant à la BDD choisie avec ses credentials' },
+      { name: 'Embeddings Model', req: true, desc: 'Le modèle d\'embedding pour transformer le texte en vecteurs.', how: 'Connecter un nœud Embeddings (OpenAI Embeddings recommandé)' },
+      { name: 'Query', req: false, desc: 'En mode Retrieve : le texte à rechercher dans la base.', how: 'Utiliser {{ $json["user_question"] }}' }
+    ],
+    tip: 'Pour du RAG : 1) Insérer les docs avec leur embedding → 2) Lors d\'une requête, chercher les docs similaires → 3) Les passer au LLM comme contexte.',
+    link: 'https://docs.n8n.io/advanced-ai/langchain/'
+  },
+
+  'guardrails': {
+    name: 'Guardrails', cat: 'AI Node — LangChain', color: '#818CF8',
+    iconBg: 'rgba(129,140,248,0.13)', iconColor: '#818CF8',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    desc: 'Valide et sécurise les sorties d\'un LLM avant qu\'elles n\'arrivent à l\'utilisateur final. Filtre le contenu inapproprié.',
+    fields: [
+      { name: 'Chat Model', req: true, desc: 'Le LLM utilisé pour évaluer la sortie (peut être différent du LLM principal).', how: 'Connecter un LLM rapide et peu coûteux pour la validation' },
+      { name: 'Text to Validate', req: true, desc: 'La sortie du LLM à valider.', how: 'Utiliser {{ $json["output"] }} ou la sortie du nœud précédent' },
+      { name: 'Rules', req: true, desc: 'Les règles de validation en langage naturel. Ex : "La réponse ne doit pas contenir d\'informations personnelles".', how: 'Rédiger chaque règle clairement dans la section "Rules"' }
+    ],
+    tip: 'Utiliser des règles spécifiques plutôt que génériques — "ne pas mentionner de concurrents" est plus efficace que "être approprié".'
+  },
+
+  'chat-memory': {
+    name: 'Chat Memory Manager', cat: 'AI Node — LangChain', color: '#22D3EE',
+    iconBg: 'rgba(34,211,238,0.13)', iconColor: '#22D3EE',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+    desc: 'Gère explicitement la mémoire de conversation d\'un agent : lire, écrire ou effacer l\'historique.',
+    fields: [
+      { name: 'Operation', req: true, desc: '"Get Many Messages" (lire), "Add Messages" (écrire), "Delete Messages" (effacer).', how: 'Choisir l\'opération selon le besoin' },
+      { name: 'Memory', req: true, desc: 'Connecter le même nœud mémoire que celui utilisé par l\'AI Agent.', how: 'Utiliser le même type de mémoire (Window Buffer, Postgres…)' },
+      { name: 'Session ID', req: true, desc: 'L\'identifiant unique de la conversation (par utilisateur ou par session).', how: 'Utiliser {{ $json["userId"] }} ou un identifiant de session unique' }
+    ],
+    tip: 'Utiliser une mémoire persistante (Postgres, Redis) en production pour que le contexte survive aux redémarrages.'
+  },
+
+  'doc-loader': {
+    name: 'Document Loader', cat: 'AI Node — LangChain', color: '#C8F135',
+    iconBg: 'rgba(200,241,53,0.12)', iconColor: '#C8F135',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>',
+    desc: 'Charge et prépare des documents (PDF, CSV, HTML, JSON, texte) pour les passer à un Vector Store ou un LLM.',
+    fields: [
+      { name: 'Document Type', req: true, desc: 'Type de document : PDF, CSV, HTML, JSON, Docx, texte brut…', how: 'Choisir le type dans le menu. Pour PDF : utiliser le sous-nœud "Default Data Loader"' },
+      { name: 'Binary Data / Text', req: true, desc: 'La source des données : binaire (fichier uploadé) ou texte.', how: 'Connecter la sortie d\'un nœud HTTP Request ou Google Drive' },
+      { name: 'Text Splitter', req: false, desc: 'Divise les documents en chunks pour les Vector Stores. Recommandé pour les longs docs.', how: 'Connecter un nœud "Character Text Splitter" avec chunk_size 1000' }
+    ],
+    tip: 'Toujours utiliser un Text Splitter pour les documents longs — un seul doc trop grand dépasserait la limite de tokens du LLM.'
+  },
+
+  // ── INTÉGRATIONS ────────────────────────────────────────────────
+  'telegram': {
+    name: 'Telegram', cat: 'Intégration — Messaging', color: '#2DD4BF',
+    iconBg: 'rgba(45,212,191,0.13)', iconColor: '#2DD4BF',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    desc: 'Envoie et reçoit des messages via un bot Telegram. Nécessite un bot créé via BotFather.',
+    fields: [
+      { name: 'Credential (Bot Token)', req: true, desc: 'Le token d\'authentification de votre bot Telegram.', how: '1. Ouvrir Telegram → chercher @BotFather\n2. Taper /newbot et suivre les instructions\n3. Copier le token (format : 123456:ABC-DEF…)\n4. Dans n8n : Credentials → New → Telegram API → coller le token' },
+      { name: 'Operation', req: true, desc: 'Send Message, Send Photo, Send Document, Get File, Edit Message…', how: 'Sélectionner dans le menu déroulant selon le besoin' },
+      { name: 'Chat ID', req: true, desc: 'L\'ID du chat ou canal destinataire.', how: 'Pour un chat privé : envoyer un message à votre bot puis appeler https://api.telegram.org/bot<TOKEN>/getUpdates\nPour un groupe : ajouter le bot et utiliser l\'ID négatif (ex: -1001234567890)' },
+      { name: 'Text', req: true, desc: 'Le contenu du message. Supporte le Markdown.', how: 'Activer "Parse Mode: Markdown" pour formatter avec *gras*, _italique_, `code`' }
+    ],
+    tip: 'Utiliser le nœud "Telegram Trigger" pour recevoir les messages → brancher sur l\'AI Agent pour créer un chatbot Telegram.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.telegram/'
+  },
+
+  'whatsapp': {
+    name: 'WhatsApp', cat: 'Intégration — Messaging', color: '#C8F135',
+    iconBg: 'rgba(200,241,53,0.12)', iconColor: '#C8F135',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21 16.92z"/></svg>',
+    desc: 'Envoie des messages via l\'API WhatsApp Business Cloud (Meta). Nécessite un compte Meta Business vérifié.',
+    fields: [
+      { name: 'Credential (Access Token)', req: true, desc: 'Le token d\'accès permanent de votre app Meta.', how: '1. Aller sur developers.facebook.com\n2. Créer une App → Type "Business"\n3. Ajouter le produit "WhatsApp"\n4. Dans "WhatsApp > Configuration", récupérer le token temporaire ou créer un token système permanent\n5. Dans n8n : Credentials → WhatsApp Business Cloud API → coller le token' },
+      { name: 'Phone Number ID', req: true, desc: 'L\'ID du numéro WhatsApp Business expéditeur.', how: 'Sur developers.facebook.com → votre App → WhatsApp → Getting Started → copier "Phone number ID"' },
+      { name: 'To', req: true, desc: 'Numéro destinataire au format international sans le +. Ex : 33612345678.', how: 'Utiliser {{ $json["phone"] }} ou saisir le numéro en dur pour les tests' },
+      { name: 'Message Type', req: true, desc: 'Text, Template, Image, Document, Audio…', how: 'Pour les premiers envois hors fenêtre 24h, utiliser obligatoirement un "Template" approuvé par Meta' },
+      { name: 'Template Name', req: false, desc: 'Nom du template approuvé (si type Template).', how: 'Créer et faire approuver le template sur business.facebook.com → WhatsApp Manager → Message Templates' }
+    ],
+    tip: 'Hors des 24h suivant un message entrant, seuls les templates approuvés par Meta peuvent être envoyés.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.whatsapp/'
+  },
+
+  'slack': {
+    name: 'Slack', cat: 'Intégration — Messaging', color: '#A78BFA',
+    iconBg: 'rgba(167,139,250,0.13)', iconColor: '#A78BFA',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    desc: 'Envoie des messages, fichiers, ou réagit dans des canaux et DMs Slack.',
+    fields: [
+      { name: 'Credential (OAuth2)', req: true, desc: 'Authentification OAuth2 via une Slack App.', how: '1. Aller sur api.slack.com/apps → Create New App\n2. Choisir "From scratch", nommer l\'app\n3. Dans "OAuth & Permissions" → ajouter les scopes : chat:write, channels:read\n4. Installer l\'app dans l\'espace de travail\n5. Dans n8n : Credentials → Slack OAuth2 → suivre le flux OAuth' },
+      { name: 'Resource', req: true, desc: 'Message, File, Channel, Reaction, User…', how: 'Sélectionner "Message" pour l\'usage le plus courant' },
+      { name: 'Operation', req: true, desc: 'Send, Update, Delete, Get…', how: 'Choisir "Send" pour envoyer un message' },
+      { name: 'Channel', req: true, desc: 'Le canal destinataire. Peut être un ID (#general) ou un nom.', how: 'Utiliser l\'ID de canal (C0XXXXXXXX) pour plus de fiabilité, ou le nom avec # : #general' },
+      { name: 'Text', req: true, desc: 'Le contenu du message. Supporte le Markdown Slack (mrkdwn).', how: 'Utiliser *gras*, _italique_, `code`, ```bloc de code```' }
+    ],
+    tip: 'Utiliser les Blocks Slack (Block Kit) pour des messages riches avec boutons et menus — dans "Options > Blocks".',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.slack/'
+  },
+
+  'discord': {
+    name: 'Discord', cat: 'Intégration — Messaging', color: '#F472B6',
+    iconBg: 'rgba(244,114,182,0.13)', iconColor: '#F472B6',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>',
+    desc: 'Envoie des messages dans des canaux Discord via un Bot ou un Webhook.',
+    fields: [
+      { name: 'Authentication', req: true, desc: '"Bot Token" (fonctionnalités complètes) ou "Webhook" (envoi simple).', how: 'Pour Webhook : Discord → Paramètres du canal → Intégrations → Webhooks → Créer → copier l\'URL' },
+      { name: 'Bot Token (si Bot)', req: false, desc: 'Le token du bot Discord.', how: '1. discord.com/developers/applications → New Application\n2. Onglet "Bot" → Add Bot → Reset Token → copier\n3. OAuth2 → URL Generator → scopes: bot → permissions: Send Messages\n4. Inviter le bot sur le serveur via l\'URL générée' },
+      { name: 'Channel ID', req: true, desc: 'L\'ID du canal Discord destinataire.', how: 'Discord → Paramètres → Avancé → activer Mode développeur → clic droit sur le canal → Copier l\'ID' },
+      { name: 'Content', req: true, desc: 'Le contenu du message texte.', how: 'Taper le texte ou utiliser {{ $json["message"] }}' },
+      { name: 'Embeds', req: false, desc: 'Messages enrichis avec titre, description, couleur, image.', how: 'Activer "Add Embed" et remplir les champs. La couleur est un entier décimal (ex : 5814783 pour #58B9FF)' }
+    ],
+    tip: 'Le Webhook est la méthode la plus simple pour envoyer des messages. Utiliser le Bot uniquement si vous avez besoin de lire des messages ou d\'autres opérations.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.discord/'
+  },
+
+  'notion': {
+    name: 'Notion', cat: 'Intégration — Business', color: '#2DD4BF',
+    iconBg: 'rgba(45,212,191,0.13)', iconColor: '#2DD4BF',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>',
+    desc: 'Crée, lit, met à jour et liste des pages et entrées dans les bases de données Notion.',
+    fields: [
+      { name: 'Credential (API Key)', req: true, desc: 'La clé d\'intégration de votre workspace Notion.', how: '1. notion.so/my-integrations → New Integration\n2. Nommer l\'intégration, choisir le workspace\n3. Copier le "Internal Integration Secret"\n4. Dans n8n : Credentials → Notion API → coller la clé\n5. ⚠️ Partager chaque page/BDD avec l\'intégration : page → ··· → Connections → ajouter l\'intégration' },
+      { name: 'Resource', req: true, desc: 'Database, Page, Block, User…', how: 'Choisir "Database Page" pour créer des entrées dans une BDD, "Page" pour les pages simples' },
+      { name: 'Operation', req: true, desc: 'Create, Get, Get Many, Update, Archive…', how: 'Sélectionner l\'opération souhaitée' },
+      { name: 'Database ID', req: true, desc: 'L\'ID de la base de données Notion cible.', how: 'Ouvrir la BDD dans le navigateur → l\'URL contient l\'ID : notion.so/xxx/{DATABASE_ID}?v=...' },
+      { name: 'Properties', req: false, desc: 'Les valeurs des colonnes de la base de données à remplir.', how: 'Cliquer "+ Add Field" pour chaque colonne. Respecter le type (text, number, select, date…)' }
+    ],
+    tip: 'Ne pas oublier de partager la page/BDD avec l\'intégration — c\'est l\'erreur la plus courante avec Notion.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.notion/'
+  },
+
+  'google-sheets': {
+    name: 'Google Sheets', cat: 'Intégration — G Suite', color: '#C8F135',
+    iconBg: 'rgba(200,241,53,0.12)', iconColor: '#C8F135',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+    desc: 'Lit, écrit, met à jour et supprime des données dans Google Sheets.',
+    fields: [
+      { name: 'Credential (OAuth2)', req: true, desc: 'Authentification Google via OAuth2.', how: 'Dans n8n : Credentials → Google Sheets OAuth2 → Sign in with Google → autoriser l\'accès' },
+      { name: 'Operation', req: true, desc: 'Append Row, Read Rows, Update Row, Delete Row, Get Sheet Data…', how: 'Choisir l\'opération selon le besoin' },
+      { name: 'Spreadsheet ID', req: true, desc: 'L\'ID du fichier Google Sheets.', how: 'Dans l\'URL du sheet : docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/edit' },
+      { name: 'Sheet Name', req: true, desc: 'Le nom de l\'onglet dans le fichier.', how: 'Taper le nom exact de l\'onglet (case sensitive). Ex : "Feuille1" ou "Data"' },
+      { name: 'Data', req: false, desc: 'Les données à écrire (pour Append/Update). Chaque clé correspond à une colonne.', how: 'Utiliser {{ $json }} pour passer toutes les données ou mapper champ par champ' }
+    ],
+    tip: 'Activer "First Row Is Header" pour mapper automatiquement les colonnes par nom plutôt que par lettre.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/'
+  },
+
+  'gmail': {
+    name: 'Gmail', cat: 'Intégration — G Suite', color: '#6EC6F5',
+    iconBg: 'rgba(110,198,245,0.13)', iconColor: '#6EC6F5',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+    desc: 'Envoie et lit des emails Gmail, gère les labels, cherche dans la boîte mail.',
+    fields: [
+      { name: 'Credential (OAuth2)', req: true, desc: 'Authentification Google OAuth2.', how: 'Dans n8n : Credentials → Gmail OAuth2 → Sign in with Google → autoriser Gmail' },
+      { name: 'Operation', req: true, desc: 'Send, Get Many, Reply, Get, Mark as Read, Add Label…', how: 'Sélectionner selon le besoin' },
+      { name: 'To', req: true, desc: 'Email(s) destinataire(s). Plusieurs séparés par des virgules.', how: 'Ex : user@example.com ou {{ $json["email"] }}' },
+      { name: 'Subject', req: true, desc: 'Objet de l\'email.', how: 'Taper l\'objet ou utiliser une expression dynamique' },
+      { name: 'Message', req: true, desc: 'Corps de l\'email en texte ou HTML.', how: 'Activer "Email Type: HTML" pour envoyer du HTML formaté' },
+      { name: 'Attachments', req: false, desc: 'Pièces jointes binaires.', how: 'Dans "Options > Attachments" : référencer une propriété binaire (ex: "data" d\'un nœud Convert to File)' }
+    ],
+    tip: 'Utiliser "Gmail Trigger" pour déclencher le workflow à la réception d\'un email avec des filtres (label, expéditeur…).',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.gmail/'
+  },
+
+  'google-calendar': {
+    name: 'Google Calendar', cat: 'Intégration — G Suite', color: '#FFD166',
+    iconBg: 'rgba(255,209,102,0.13)', iconColor: '#FFD166',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    desc: 'Crée, lit, met à jour et supprime des événements dans Google Calendar.',
+    fields: [
+      { name: 'Credential (OAuth2)', req: true, desc: 'Authentification Google OAuth2.', how: 'Dans n8n : Credentials → Google Calendar OAuth2 → Sign in with Google' },
+      { name: 'Operation', req: true, desc: 'Create, Delete, Get, Get Many, Update…', how: 'Choisir l\'opération selon le besoin' },
+      { name: 'Calendar', req: true, desc: 'Le calendrier cible (Primary = calendrier principal).', how: 'Laisser "Primary" pour le calendrier principal ou coller l\'ID d\'un calendrier partagé' },
+      { name: 'Summary', req: true, desc: 'Le titre de l\'événement.', how: 'Ex : "Réunion {{ $json["client"] }}" avec une expression' },
+      { name: 'Start / End', req: true, desc: 'Dates et heures de début et fin.', how: 'Format ISO 8601 : 2024-01-15T09:00:00. Utiliser {{ $now.plus(1, "day").toISO() }}' },
+      { name: 'Attendees', req: false, desc: 'Emails des participants à inviter.', how: 'Dans "Options > Attendees" : ajouter les emails séparés par des virgules' }
+    ],
+    tip: 'Activer "Send Updates: All" pour que les invitations soient envoyées automatiquement aux participants.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlecalendar/'
+  },
+
+  'google-drive': {
+    name: 'Google Drive', cat: 'Intégration — G Suite', color: '#FF9F43',
+    iconBg: 'rgba(255,159,67,0.13)', iconColor: '#FF9F43',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>',
+    desc: 'Upload, download, liste et organise des fichiers dans Google Drive.',
+    fields: [
+      { name: 'Credential (OAuth2)', req: true, desc: 'Authentification Google OAuth2.', how: 'Dans n8n : Credentials → Google Drive OAuth2 → Sign in with Google' },
+      { name: 'Operation', req: true, desc: 'Upload, Download, List, Delete, Move, Copy, Share…', how: 'Sélectionner l\'opération' },
+      { name: 'File / Folder ID', req: true, desc: 'L\'ID du fichier ou dossier cible.', how: 'Dans l\'URL Drive : drive.google.com/file/d/{FILE_ID}/view' },
+      { name: 'Binary Data', req: false, desc: 'Pour Upload : les données binaires du fichier à uploader.', how: 'Référencer la propriété binaire "data" d\'un nœud précédent' },
+      { name: 'File Name', req: false, desc: 'Nom du fichier uploadé.', how: 'Ex : "rapport_{{ $now.format("yyyy-MM-dd") }}.pdf"' }
+    ],
+    tip: 'Utiliser "Google Drive Trigger" pour détecter les nouveaux fichiers dans un dossier et déclencher un workflow automatiquement.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googledrive/'
+  },
+
+  'github': {
+    name: 'GitHub', cat: 'Intégration — Business', color: '#6EC6F5',
+    iconBg: 'rgba(110,198,245,0.13)', iconColor: '#6EC6F5',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>',
+    desc: 'Interagit avec l\'API GitHub : issues, pull requests, fichiers, releases, webhooks.',
+    fields: [
+      { name: 'Credential (Access Token)', req: true, desc: 'Un Personal Access Token (PAT) GitHub.', how: '1. github.com → Settings → Developer Settings\n2. Personal Access Tokens → Tokens (classic) → Generate new token\n3. Cocher les scopes nécessaires : repo, issues\n4. Dans n8n : Credentials → GitHub API → coller le token' },
+      { name: 'Resource', req: true, desc: 'Issue, Pull Request, File, Release, Repository…', how: 'Sélectionner la ressource selon le cas d\'usage' },
+      { name: 'Operation', req: true, desc: 'Create, Get, Update, Delete, List…', how: 'Choisir l\'opération' },
+      { name: 'Owner / Repository', req: true, desc: 'Le propriétaire et le nom du repo.', how: 'Ex : Owner = "moncompte", Repository = "mon-repo"' }
+    ],
+    tip: 'Pour les webhooks GitHub, utiliser le nœud "GitHub Trigger" qui configure automatiquement le webhook côté GitHub.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.github/'
+  },
+
+  'airtable': {
+    name: 'Airtable', cat: 'Intégration — Business', color: '#FF9F43',
+    iconBg: 'rgba(255,159,67,0.13)', iconColor: '#FF9F43',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+    desc: 'Lit, crée, met à jour et supprime des enregistrements dans une base Airtable.',
+    fields: [
+      { name: 'Credential (API Key)', req: true, desc: 'La clé API ou un Personal Access Token Airtable.', how: '1. airtable.com → Account → Developer Hub\n2. Personal Access Tokens → Create token\n3. Scopes : data.records:read, data.records:write\n4. Dans n8n : Credentials → Airtable Token API → coller le token' },
+      { name: 'Operation', req: true, desc: 'Append, Delete, List, Read, Update…', how: 'Sélectionner selon le besoin' },
+      { name: 'Base ID', req: true, desc: 'L\'ID de la base Airtable.', how: 'Dans l\'URL : airtable.com/{BASE_ID}/{TABLE_ID}. Commence par "app"' },
+      { name: 'Table ID', req: true, desc: 'L\'ID ou le nom de la table.', how: 'Dans l\'URL après le Base ID. Commence par "tbl" ou utiliser le nom de la table' },
+      { name: 'Fields', req: false, desc: 'Les champs à lire ou écrire.', how: 'Pour l\'écriture : mapper chaque champ n8n → champ Airtable (case sensitive)' }
+    ],
+    tip: 'Utiliser l\'ID des champs plutôt que les noms si ceux-ci peuvent changer — les IDs commencent par "fld".',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.airtable/'
+  },
+
+  'stripe': {
+    name: 'Stripe', cat: 'Intégration — Business', color: '#C8F135',
+    iconBg: 'rgba(200,241,53,0.12)', iconColor: '#C8F135',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+    desc: 'Accède aux données Stripe : charges, clients, abonnements, factures, remboursements.',
+    fields: [
+      { name: 'Credential (API Key)', req: true, desc: 'La clé secrète Stripe (sk_live_… ou sk_test_… pour les tests).', how: '1. dashboard.stripe.com → Développeurs → Clés API\n2. Copier la "Clé secrète" (⚠️ ne jamais exposer publiquement)\n3. Dans n8n : Credentials → Stripe API → coller la clé' },
+      { name: 'Resource', req: true, desc: 'Balance, Charge, Customer, Invoice, Subscription, Refund…', how: 'Choisir la ressource à manipuler' },
+      { name: 'Operation', req: true, desc: 'Create, Get, Get Many, Update…', how: 'Sélectionner l\'opération' }
+    ],
+    tip: 'Toujours commencer avec la clé de test (sk_test_…) pour développer. Passer en production (sk_live_…) uniquement après validation complète.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.stripe/'
+  },
+
+  'mysql': {
+    name: 'MySQL / Postgres', cat: 'Intégration — Business', color: '#F25C78',
+    iconBg: 'rgba(242,92,120,0.15)', iconColor: '#F25C78',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+    desc: 'Exécute des requêtes SQL sur une base de données MySQL ou PostgreSQL.',
+    fields: [
+      { name: 'Credential (Host/User/Pass)', req: true, desc: 'Les informations de connexion à la base de données.', how: 'Dans n8n : Credentials → MySQL (ou PostgreSQL)\nRemplir : Host (IP ou domaine), Port (3306 MySQL / 5432 PG), Database (nom de la BDD), User, Password\n⚠️ Pour les BDD distantes : vérifier que l\'IP du serveur n8n est autorisée dans le firewall' },
+      { name: 'Operation', req: true, desc: 'Execute Query, Insert, Update, Delete, Select…', how: 'Choisir "Execute Query" pour du SQL libre ou les opérations structurées pour plus de sécurité' },
+      { name: 'Query', req: true, desc: 'La requête SQL à exécuter.', how: 'Ex : SELECT * FROM users WHERE email = $1 — utiliser des paramètres ($1, $2) plutôt que des valeurs directes pour éviter les injections SQL' },
+      { name: 'Query Parameters', req: false, desc: 'Les valeurs des paramètres ($1, $2…) de la requête.', how: 'Dans "Options > Query Parameters" : lister les valeurs dans l\'ordre' }
+    ],
+    tip: 'Toujours utiliser des requêtes paramétrées ($1, $2) plutôt que la concaténation de strings pour prévenir les injections SQL.',
+    link: 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.mysql/'
+  }
+};
+
+function openModal(id) {
+  const node = nodes[id];
+  if (!node) return;
+
+  // Icône
+  const iconEl = document.getElementById('modal-icon');
+  iconEl.style.background = node.iconBg;
+  iconEl.style.color = node.iconColor;
+  iconEl.innerHTML = node.icon;
+
+  // Titre
+  document.getElementById('modal-name').textContent = node.name;
+  document.getElementById('modal-name').style.color = node.color;
+  document.getElementById('modal-cat').textContent = node.cat;
+
+  // Corps
+  let html = `<p class="modal-desc">${node.desc}</p>`;
+  html += `<div class="modal-section-title">Champs de configuration</div>`;
+  html += `<div class="field-list">`;
+
+  for (const f of node.fields) {
+    html += `<div class="field-item ${f.req ? 'required' : 'optional'}">`;
+    html += `<div class="field-top"><span class="field-name">${f.name}</span><span class="field-badge ${f.req ? 'req' : 'opt'}">${f.req ? 'Requis' : 'Optionnel'}</span></div>`;
+    html += `<p class="field-desc">${f.desc}</p>`;
+    const lines = f.how.split('\n');
+    lines.forEach(line => {
+      html += `<div class="field-how">${line}</div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+
+  if (node.tip) {
+    html += `<div class="modal-tip">${node.tip}</div>`;
+  }
+
+  if (node.link) {
+    html += `<a class="modal-link" href="${node.link}" target="_blank">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Documentation officielle
+    </a>`;
+  }
+
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    closeModalDirect();
+  }
+}
+
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    closeModalDirect();
+  }
+}
+
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ── JS MODAL ──────────────────────────────────────────────
+function openJSModal() {
+  document.getElementById('js-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  switchTab('variables');
+}
+
+function closeJSModal(e) {
+  if (!e || e.target === document.getElementById('js-modal')) {
+    document.getElementById('js-modal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.js-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.js-section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.js-tab[data-tab="${id}"]`).classList.add('active');
+  document.getElementById('js-sec-' + id).classList.add('active');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModalDirect();
+    closeJSModal();
+  }
+});
+</script>
+
+<!-- ── JS MODAL ── -->
+<div class="modal-overlay" id="js-modal" onclick="closeJSModal(event)">
+  <div class="modal modal-js">
+    <div class="modal-header">
+      <div class="modal-icon" style="background:rgba(255,209,102,0.15);color:#FFD166;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+      </div>
+      <div class="modal-header-text">
+        <div class="modal-node-name" style="color:#FFD166;">JavaScript — Bases pour n8n</div>
+        <div class="modal-node-cat">Lire et comprendre du code JS sans être développeur</div>
+      </div>
+      <button class="modal-close" onclick="closeJSModal()">✕</button>
+    </div>
+
+    <div class="js-tabs">
+      <div class="js-tab active" data-tab="variables" onclick="switchTab('variables')">Variables & Types</div>
+      <div class="js-tab" data-tab="access" onclick="switchTab('access')">Accéder aux données</div>
+      <div class="js-tab" data-tab="conditions" onclick="switchTab('conditions')">Conditions</div>
+      <div class="js-tab" data-tab="loops" onclick="switchTab('loops')">Boucles & Arrays</div>
+      <div class="js-tab" data-tab="functions" onclick="switchTab('functions')">Fonctions</div>
+      <div class="js-tab" data-tab="strings" onclick="switchTab('strings')">Strings & Templates</div>
+      <div class="js-tab" data-tab="n8nvars" onclick="switchTab('n8nvars')">Variables n8n</div>
+      <div class="js-tab" data-tab="jsonjs" onclick="switchTab('jsonjs')">JSON vs JS</div>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- ─ VARIABLES ─ -->
+      <div class="js-section active" id="js-sec-variables">
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Déclarer une variable</div>
+          <div class="js-concept-sub">Une variable = une boîte qui stocke une valeur. On la nomme pour la réutiliser.</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">prenom</span> = <span class="str">"Alice"</span>;       <span class="cm">// valeur fixe, ne change pas</span>
+<span class="kw">let</span> <span class="var">compteur</span> = <span class="num">0</span>;           <span class="cm">// valeur qui peut changer</span>
+<span class="var">compteur</span> = <span class="num">5</span>;               <span class="cm">// on modifie compteur</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Préférer <code>const</code> par défaut. Utiliser <code>let</code> seulement si la valeur doit changer.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Les types de données</div>
+          <div class="js-concept-sub">Chaque valeur a un type. n8n manipule tous ces types dans les items.</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">nom</span>       = <span class="str">"Alice"</span>;         <span class="cm">// String  — texte</span>
+<span class="kw">const</span> <span class="var">age</span>       = <span class="num">30</span>;             <span class="cm">// Number  — nombre</span>
+<span class="kw">const</span> <span class="var">actif</span>     = <span class="kw">true</span>;           <span class="cm">// Boolean — vrai/faux</span>
+<span class="kw">const</span> <span class="var">rien</span>      = <span class="kw">null</span>;           <span class="cm">// Null    — vide volontaire</span>
+<span class="kw">const</span> <span class="var">tags</span>      = [<span class="str">"web"</span>, <span class="str">"n8n"</span>];  <span class="cm">// Array   — liste</span>
+<span class="kw">const</span> <span class="var">utilisateur</span> = {              <span class="cm">// Object  — données structurées</span>
+  <span class="op">nom</span>: <span class="str">"Alice"</span>,
+  <span class="op">age</span>: <span class="num">30</span>
+};
+          </div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Vérifier le type d'une valeur</div>
+          <div class="js-code-block">
+<span class="kw">typeof</span> <span class="str">"bonjour"</span>   <span class="cm">// → "string"</span>
+<span class="kw">typeof</span> <span class="num">42</span>         <span class="cm">// → "number"</span>
+<span class="kw">typeof</span> <span class="kw">true</span>       <span class="cm">// → "boolean"</span>
+<span class="kw">typeof</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]    <span class="cm">// → "object" (les arrays aussi !)</span>
+Array.<span class="fn">isArray</span>([<span class="num">1</span>,<span class="num">2</span>])  <span class="cm">// → true (pour détecter un array)</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Dans n8n, utile dans le nœud Code pour vérifier si une valeur est bien du bon type avant de la traiter.</div>
+        </div>
+
+      </div>
+
+      <!-- ─ ACCÉDER AUX DONNÉES ─ -->
+      <div class="js-section" id="js-sec-access">
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Accéder à une propriété d'objet</div>
+          <div class="js-concept-sub">Deux syntaxes équivalentes — la notation point est plus lisible, les crochets sont nécessaires si le nom contient des espaces ou tirets.</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">user</span> = { <span class="op">nom</span>: <span class="str">"Alice"</span>, <span class="op">age</span>: <span class="num">30</span>, <span class="op">"mon-champ"</span>: <span class="str">"ok"</span> };
+
+<span class="var">user</span>.<span class="fn">nom</span>           <span class="cm">// → "Alice"    (notation point)</span>
+<span class="var">user</span>[<span class="str">"nom"</span>]        <span class="cm">// → "Alice"    (notation crochets)</span>
+<span class="var">user</span>[<span class="str">"mon-champ"</span>]  <span class="cm">// → "ok"       (obligatoire avec tiret)</span>
+<span class="var">user</span>.<span class="fn">inconnu</span>       <span class="cm">// → undefined  (champ inexistant)</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Dans n8n : <code>$json["nom"]</code> ou <code>$json.nom</code> — les deux fonctionnent.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Accéder à un élément d'array</div>
+          <div class="js-concept-sub">Les arrays sont indexés à partir de 0.</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">fruits</span> = [<span class="str">"pomme"</span>, <span class="str">"banane"</span>, <span class="str">"cerise"</span>];
+
+<span class="var">fruits</span>[<span class="num">0</span>]        <span class="cm">// → "pomme"    (1er élément)</span>
+<span class="var">fruits</span>[<span class="num">1</span>]        <span class="cm">// → "banane"   (2ème élément)</span>
+<span class="var">fruits</span>[<span class="num">2</span>]        <span class="cm">// → "cerise"   (dernier ici)</span>
+<span class="var">fruits</span>.<span class="fn">length</span>    <span class="cm">// → 3          (nombre d'éléments)</span>
+<span class="var">fruits</span>[<span class="var">fruits</span>.<span class="fn">length</span> - <span class="num">1</span>]  <span class="cm">// → "cerise" (dernier toujours)</span>
+          </div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Objet imbriqué (nested)</div>
+          <div class="js-concept-sub">Les données d'API sont souvent imbriquées — on chaîne les accès.</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">commande</span> = {
+  <span class="op">id</span>: <span class="str">"CMD-42"</span>,
+  <span class="op">client</span>: {
+    <span class="op">nom</span>: <span class="str">"Alice"</span>,
+    <span class="op">email</span>: <span class="str">"alice@exemple.com"</span>
+  },
+  <span class="op">produits</span>: [<span class="str">"chaussures"</span>, <span class="str">"sac"</span>]
+};
+
+<span class="var">commande</span>.<span class="fn">client</span>.<span class="fn">nom</span>      <span class="cm">// → "Alice"</span>
+<span class="var">commande</span>.<span class="fn">produits</span>[<span class="num">0</span>]    <span class="cm">// → "chaussures"</span>
+<span class="var">commande</span>[<span class="str">"client"</span>][<span class="str">"email"</span>]  <span class="cm">// → "alice@exemple.com"</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Dans n8n : <code>$json.client.nom</code> ou <code>$json["client"]["nom"]</code> — pour accéder à des données imbriquées venant d'une API.</div>
+        </div>
+
+      </div>
+
+      <!-- ─ CONDITIONS ─ -->
+      <div class="js-section" id="js-sec-conditions">
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>if / else — exécuter selon une condition</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">age</span> = <span class="num">20</span>;
+
+<span class="kw">if</span> (<span class="var">age</span> >= <span class="num">18</span>) {
+  <span class="cm">// ce bloc s'exécute si age >= 18</span>
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"majeur"</span>);
+} <span class="kw">else</span> {
+  <span class="cm">// ce bloc s'exécute sinon</span>
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"mineur"</span>);
+}
+          </div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Les opérateurs de comparaison</div>
+          <div class="js-code-block">
+<span class="var">age</span> === <span class="num">18</span>     <span class="cm">// égal (strict) ✅ à privilégier</span>
+<span class="var">age</span> !== <span class="num">18</span>     <span class="cm">// différent</span>
+<span class="var">age</span> >  <span class="num">18</span>     <span class="cm">// supérieur strict</span>
+<span class="var">age</span> >= <span class="num">18</span>     <span class="cm">// supérieur ou égal</span>
+<span class="var">age</span> <  <span class="num">18</span>     <span class="cm">// inférieur strict</span>
+
+<span class="cm">// Combiner plusieurs conditions</span>
+<span class="var">age</span> >= <span class="num">18</span> && <span class="var">age</span> < <span class="num">65</span>   <span class="cm">// AND (les deux vraies)</span>
+<span class="var">age</span> < <span class="num">18</span> || <span class="var">age</span> > <span class="num">65</span>    <span class="cm">// OR  (au moins une vraie)</span>
+!<span class="var">actif</span>                    <span class="cm">// NOT (inverse un booléen)</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Utiliser <code>===</code> et non <code>==</code> — le double égal fait des conversions imprévues.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Opérateur ternaire — if/else en une ligne</div>
+          <div class="js-concept-sub">Très fréquent dans les expressions n8n.</div>
+          <div class="js-code-block">
+<span class="cm">// Syntaxe : condition ? valeur_si_vrai : valeur_si_faux</span>
+<span class="kw">const</span> <span class="var">statut</span> = <span class="var">age</span> >= <span class="num">18</span> ? <span class="str">"majeur"</span> : <span class="str">"mineur"</span>;
+
+<span class="cm">// Dans n8n (expression) :</span>
+<span class="cm">// {{ $json.age >= 18 ? "adulte" : "enfant" }}</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Dans n8n : <code>{{ $json.prix > 100 ? "cher" : "abordable" }}</code> — résultat direct dans un champ.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Valeurs "falsy" — ce qui est considéré comme faux</div>
+          <div class="js-code-block">
+<span class="cm">// Ces valeurs sont toutes "fausses" dans un if :</span>
+<span class="kw">false</span>, <span class="num">0</span>, <span class="str">""</span>, <span class="kw">null</span>, <span class="kw">undefined</span>, <span class="kw">NaN</span>
+
+<span class="cm">// Vérifier qu'un champ existe et n'est pas vide :</span>
+<span class="kw">if</span> (<span class="var">user</span>.<span class="fn">email</span>) { <span class="cm">/* email existe et non vide */</span> }
+
+<span class="cm">// Valeur par défaut si undefined :</span>
+<span class="kw">const</span> <span class="var">nom</span> = <span class="var">user</span>.<span class="fn">nom</span> || <span class="str">"Inconnu"</span>;
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Dans n8n : <code>{{ $json.nom || "Anonyme" }}</code> — affiche "Anonyme" si le champ est vide ou manquant.</div>
+        </div>
+
+      </div>
+
+      <!-- ─ BOUCLES & ARRAYS ─ -->
+      <div class="js-section" id="js-sec-loops">
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>.map() — transformer chaque élément</div>
+          <div class="js-concept-sub">Crée un nouveau tableau en appliquant une transformation à chaque élément. Le plus utile dans n8n.</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">prix</span> = [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>];
+
+<span class="kw">const</span> <span class="var">prixTTC</span> = <span class="var">prix</span>.<span class="fn">map</span>((<span class="var">p</span>) => <span class="var">p</span> * <span class="num">1.2</span>);
+<span class="cm">// → [12, 24, 36]</span>
+
+<span class="cm">// Dans n8n (Code node) :</span>
+<span class="kw">const</span> <span class="var">items</span> = <span class="n8n">$input</span>.<span class="fn">all</span>();
+<span class="kw">return</span> <span class="var">items</span>.<span class="fn">map</span>((<span class="var">item</span>) => ({
+  <span class="op">json</span>: {
+    ...<span class="var">item</span>.<span class="fn">json</span>,
+    <span class="op">prixTTC</span>: <span class="var">item</span>.<span class="fn">json</span>.<span class="fn">prix</span> * <span class="num">1.2</span>
+  }
+}));
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> <code>.map()</code> retourne toujours un tableau de la même longueur. C'est la méthode principale pour transformer des items n8n.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>.filter() — garder seulement certains éléments</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">users</span> = [
+  { <span class="op">nom</span>: <span class="str">"Alice"</span>, <span class="op">actif</span>: <span class="kw">true</span> },
+  { <span class="op">nom</span>: <span class="str">"Bob"</span>,   <span class="op">actif</span>: <span class="kw">false</span> },
+  { <span class="op">nom</span>: <span class="str">"Carol"</span>, <span class="op">actif</span>: <span class="kw">true</span> }
+];
+
+<span class="kw">const</span> <span class="var">actifs</span> = <span class="var">users</span>.<span class="fn">filter</span>((<span class="var">u</span>) => <span class="var">u</span>.<span class="fn">actif</span>);
+<span class="cm">// → [{ nom: "Alice"... }, { nom: "Carol"... }]</span>
+
+<span class="cm">// Dans n8n (Code node) :</span>
+<span class="kw">return</span> <span class="n8n">$input</span>.<span class="fn">all</span>().<span class="fn">filter</span>((<span class="var">i</span>) => <span class="var">i</span>.<span class="fn">json</span>.<span class="fn">statut</span> === <span class="str">"actif"</span>);
+          </div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>.forEach() — parcourir sans retourner</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">noms</span> = [<span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Carol"</span>];
+
+<span class="var">noms</span>.<span class="fn">forEach</span>((<span class="var">nom</span>, <span class="var">index</span>) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="var">index</span>, <span class="var">nom</span>);
+});
+<span class="cm">// affiche : 0 Alice  /  1 Bob  /  2 Carol</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> <code>.forEach()</code> pour des effets de bord (logs, envois…). <code>.map()</code> pour transformer et récupérer un résultat.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>for…of — boucle lisible sur un tableau</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">emails</span> = [<span class="str">"a@x.com"</span>, <span class="str">"b@x.com"</span>];
+
+<span class="kw">for</span> (<span class="kw">const</span> <span class="var">email</span> <span class="kw">of</span> <span class="var">emails</span>) {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Envoi à : "</span> + <span class="var">email</span>);
+}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ─ FONCTIONS ─ -->
+      <div class="js-section" id="js-sec-functions">
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Déclarer une fonction</div>
+          <div class="js-concept-sub">Une fonction = un bloc de code réutilisable avec un nom.</div>
+          <div class="js-code-block">
+<span class="cm">// Déclaration classique</span>
+<span class="kw">function</span> <span class="fn">additionner</span>(<span class="var">a</span>, <span class="var">b</span>) {
+  <span class="kw">return</span> <span class="var">a</span> + <span class="var">b</span>;
+}
+
+<span class="fn">additionner</span>(<span class="num">3</span>, <span class="num">4</span>)  <span class="cm">// → 7</span>
+          </div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Arrow function — syntaxe courte</div>
+          <div class="js-concept-sub">C'est la syntaxe dominante dans le code n8n moderne. Même résultat, écriture plus concise.</div>
+          <div class="js-code-block">
+<span class="cm">// Arrow function complète</span>
+<span class="kw">const</span> <span class="fn">additionner</span> = (<span class="var">a</span>, <span class="var">b</span>) => {
+  <span class="kw">return</span> <span class="var">a</span> + <span class="var">b</span>;
+};
+
+<span class="cm">// Version ultra-courte (retour implicite)</span>
+<span class="kw">const</span> <span class="fn">additionner</span> = (<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span> + <span class="var">b</span>;
+
+<span class="cm">// Dans .map() et .filter() :</span>
+<span class="var">items</span>.<span class="fn">map</span>((<span class="var">item</span>) => <span class="var">item</span>.<span class="fn">prix</span> * <span class="num">1.2</span>)
+<span class="var">items</span>.<span class="fn">filter</span>((<span class="var">item</span>) => <span class="var">item</span>.<span class="fn">actif</span>)
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Quand vous voyez <code>(item) =&gt; ...</code> dans du code n8n, c'est une arrow function qui reçoit chaque élément un par un.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>return — renvoyer le résultat</div>
+          <div class="js-code-block">
+<span class="cm">// Dans le nœud Code de n8n, le return est obligatoire</span>
+<span class="cm">// Format attendu : un tableau d'objets { json: {...} }</span>
+
+<span class="kw">return</span> [{
+  <span class="op">json</span>: {
+    <span class="op">message</span>: <span class="str">"Bonjour"</span>,
+    <span class="op">date</span>: <span class="n8n">$now</span>.<span class="fn">toISO</span>()
+  }
+}];
+
+<span class="cm">// Plusieurs items en sortie :</span>
+<span class="kw">return</span> [
+  { <span class="op">json</span>: { <span class="op">id</span>: <span class="num">1</span>, <span class="op">nom</span>: <span class="str">"Alice"</span> } },
+  { <span class="op">json</span>: { <span class="op">id</span>: <span class="num">2</span>, <span class="op">nom</span>: <span class="str">"Bob"</span> } }
+];
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> C'est la structure de base du nœud Code n8n. Sans <code>return</code>, aucune donnée ne passe au nœud suivant.</div>
+        </div>
+
+      </div>
+
+      <!-- ─ STRINGS & TEMPLATES ─ -->
+      <div class="js-section" id="js-sec-strings">
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Template literals — insérer des variables dans du texte</div>
+          <div class="js-concept-sub">Utiliser les backticks ` au lieu des guillemets. Très fréquent dans n8n.</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">nom</span> = <span class="str">"Alice"</span>;
+<span class="kw">const</span> <span class="var">age</span> = <span class="num">30</span>;
+
+<span class="cm">// Ancienne méthode (concaténation) — à éviter</span>
+<span class="str">"Bonjour "</span> + <span class="var">nom</span> + <span class="str">", tu as "</span> + <span class="var">age</span> + <span class="str">" ans"</span>
+
+<span class="cm">// Template literal — à privilégier</span>
+<span class="str">`Bonjour ${<span class="var">nom</span>}, tu as ${<span class="var">age</span>} ans`</span>
+<span class="cm">// → "Bonjour Alice, tu as 30 ans"</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Dans n8n (expression) : <code>{{ `Bonjour ${$json.prenom}` }}</code> — permet de construire des messages dynamiques.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Méthodes sur les chaînes de texte</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">texte</span> = <span class="str">"  Bonjour Alice  "</span>;
+
+<span class="var">texte</span>.<span class="fn">trim</span>()              <span class="cm">// → "Bonjour Alice"  (retire espaces)</span>
+<span class="var">texte</span>.<span class="fn">toLowerCase</span>()       <span class="cm">// → "bonjour alice"</span>
+<span class="var">texte</span>.<span class="fn">toUpperCase</span>()       <span class="cm">// → "BONJOUR ALICE"</span>
+<span class="var">texte</span>.<span class="fn">includes</span>(<span class="str">"Alice"</span>)   <span class="cm">// → true</span>
+<span class="var">texte</span>.<span class="fn">replace</span>(<span class="str">"Alice"</span>, <span class="str">"Bob"</span>) <span class="cm">// → "  Bonjour Bob  "</span>
+<span class="var">texte</span>.<span class="fn">split</span>(<span class="str">" "</span>)          <span class="cm">// → ["", "", "Bonjour", "Alice", "", ""]</span>
+<span class="str">"a,b,c"</span>.<span class="fn">split</span>(<span class="str">","</span>)       <span class="cm">// → ["a", "b", "c"]</span>
+[<span class="str">"a"</span>,<span class="str">"b"</span>,<span class="str">"c"</span>].<span class="fn">join</span>(<span class="str">"-"</span>)  <span class="cm">// → "a-b-c"</span>
+          </div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Extraire une partie du texte</div>
+          <div class="js-code-block">
+<span class="kw">const</span> <span class="var">email</span> = <span class="str">"alice@exemple.com"</span>;
+
+<span class="var">email</span>.<span class="fn">split</span>(<span class="str">"@"</span>)[<span class="num">0</span>]   <span class="cm">// → "alice"  (avant le @)</span>
+<span class="var">email</span>.<span class="fn">split</span>(<span class="str">"@"</span>)[<span class="num">1</span>]   <span class="cm">// → "exemple.com"  (après le @)</span>
+<span class="var">email</span>.<span class="fn">slice</span>(<span class="num">0</span>, <span class="num">5</span>)     <span class="cm">// → "alice"  (chars 0 à 4)</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Dans n8n : <code>{{ $json.email.split("@")[0] }}</code> — extrait le nom d'utilisateur d'un email.</div>
+        </div>
+
+      </div>
+
+      <!-- ─ VARIABLES N8N ─ -->
+      <div class="js-section" id="js-sec-n8nvars">
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>🔹 $json — données du nœud actuel</div>
+          <div class="js-concept-sub">La variable la plus utilisée. Donne accès à toutes les propriétés de l'item courant.</div>
+          <div class="js-code-block">
+<span class="cm">// Imaginons que l'item courant contient :</span>
+<span class="cm">// { "nom": "Alice", "age": 30, "ville": "Paris" }</span>
+
+<span class="n8n">$json</span>.<span class="fn">nom</span>          <span class="cm">// → "Alice"</span>
+<span class="n8n">$json</span>[<span class="str">"age"</span>]      <span class="cm">// → 30</span>
+<span class="n8n">$json</span>.<span class="fn">ville</span>        <span class="cm">// → "Paris"</span>
+
+<span class="cm">// Dans une expression n8n :</span>
+<span class="cm">// {{ $json.nom }}       → affiche "Alice"</span>
+<span class="cm">// {{ $json["age"] }}    → affiche 30</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> <code>$json</code> = les données de l'item en cours de traitement. C'est votre point d'entrée principal.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>🔹 $input — tous les items entrants</div>
+          <div class="js-code-block">
+<span class="cm">// Dans le nœud Code :</span>
+<span class="n8n">$input</span>.<span class="fn">all</span>()         <span class="cm">// → tableau de tous les items entrants</span>
+<span class="n8n">$input</span>.<span class="fn">first</span>()       <span class="cm">// → premier item seulement</span>
+<span class="n8n">$input</span>.<span class="fn">last</span>()        <span class="cm">// → dernier item</span>
+<span class="n8n">$input</span>.<span class="fn">item</span>          <span class="cm">// → l'item courant (en mode "each item")</span>
+
+<span class="cm">// Accéder aux données du premier item :</span>
+<span class="n8n">$input</span>.<span class="fn">first</span>().<span class="fn">json</span>.<span class="fn">nom</span>   <span class="cm">// → "Alice"</span>
+          </div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>🔹 $node — données d'un nœud précédent</div>
+          <div class="js-code-block">
+<span class="cm">// Accéder au résultat d'un nœud précis par son nom :</span>
+<span class="n8n">$node</span>[<span class="str">"Nom du nœud"</span>].<span class="fn">json</span>.<span class="fn">email</span>
+<span class="n8n">$node</span>[<span class="str">"HTTP Request"</span>].<span class="fn">json</span>.<span class="fn">data</span>
+
+<span class="cm">// Dans une expression :</span>
+<span class="cm">// {{ $node["Mon nœud"].json["champ"] }}</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Utile quand on veut combiner des données de deux nœuds différents sans Merge.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>🔹 $now — date et heure actuelles</div>
+          <div class="js-code-block">
+<span class="n8n">$now</span>                          <span class="cm">// objet DateTime Luxon</span>
+<span class="n8n">$now</span>.<span class="fn">toISO</span>()                 <span class="cm">// → "2024-01-15T09:30:00.000Z"</span>
+<span class="n8n">$now</span>.<span class="fn">format</span>(<span class="str">"yyyy-MM-dd"</span>)    <span class="cm">// → "2024-01-15"</span>
+<span class="n8n">$now</span>.<span class="fn">format</span>(<span class="str">"dd/MM/yyyy"</span>)    <span class="cm">// → "15/01/2024"</span>
+<span class="n8n">$now</span>.<span class="fn">plus</span>({ <span class="op">days</span>: <span class="num">7</span> }).<span class="fn">toISO</span>()  <span class="cm">// → dans 7 jours</span>
+<span class="n8n">$now</span>.<span class="fn">minus</span>({ <span class="op">hours</span>: <span class="num">1</span> })      <span class="cm">// → il y a 1 heure</span>
+          </div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>🔹 Structure de retour du nœud Code</div>
+          <div class="js-concept-sub">Format obligatoire pour que les données passent au nœud suivant.</div>
+          <div class="js-code-block">
+<span class="cm">// ✅ Format correct</span>
+<span class="kw">return</span> [{
+  <span class="op">json</span>: {
+    <span class="op">nom</span>: <span class="n8n">$json</span>.<span class="fn">prenom</span> + <span class="str">" "</span> + <span class="n8n">$json</span>.<span class="fn">nom</span>,
+    <span class="op">dateTraitement</span>: <span class="n8n">$now</span>.<span class="fn">toISO</span>()
+  }
+}];
+
+<span class="cm">// ✅ Transformer tous les items entrants</span>
+<span class="kw">return</span> <span class="n8n">$input</span>.<span class="fn">all</span>().<span class="fn">map</span>((<span class="var">item</span>) => ({
+  <span class="op">json</span>: {
+    ...<span class="var">item</span>.<span class="fn">json</span>,            <span class="cm">// garde tous les champs existants</span>
+    <span class="op">traite</span>: <span class="kw">true</span>             <span class="cm">// ajoute un nouveau champ</span>
+  }
+}));
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> <code>...item.json</code> = "spread operator" — copie tous les champs existants pour ne pas les perdre.</div>
+        </div>
+
+      </div>
+
+      <!-- ─ JSON vs JS ─ -->
+      <div class="js-section" id="js-sec-jsonjs">
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>C'est quoi la différence ?</div>
+          <div class="js-concept-sub">JSON et JavaScript se ressemblent mais ne sont pas la même chose. La confusion est très fréquente.</div>
+          <table class="diff-table">
+            <tr>
+              <th class="th-js">JavaScript (JS)</th>
+              <th class="th-json">JSON</th>
+            </tr>
+            <tr>
+              <td>Langage de programmation — contient de la logique, des fonctions, des variables</td>
+              <td>Format de données — stocke et transporte des données structurées, rien d'autre</td>
+            </tr>
+            <tr>
+              <td>S'exécute dans un navigateur ou Node.js</td>
+              <td>Ne s'exécute pas — c'est du texte formaté</td>
+            </tr>
+            <tr>
+              <td>Les clés peuvent être sans guillemets : <code style="color:#C8F135">{nom: "Alice"}</code></td>
+              <td>Les clés DOIVENT être entre guillemets doubles : <code style="color:#FF9F43">{"nom": "Alice"}</code></td>
+            </tr>
+            <tr>
+              <td>Peut contenir des fonctions, undefined, des commentaires</td>
+              <td>Uniquement : string, number, boolean, null, array, object</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>JSON — à quoi ça ressemble</div>
+          <div class="js-code-block">
+<span class="cm">// Exemple de réponse JSON d'une API :</span>
+{
+  <span class="op">"id"</span>: <span class="num">42</span>,
+  <span class="op">"nom"</span>: <span class="str">"Alice Martin"</span>,
+  <span class="op">"actif"</span>: <span class="kw">true</span>,
+  <span class="op">"score"</span>: <span class="kw">null</span>,
+  <span class="op">"tags"</span>: [<span class="str">"client"</span>, <span class="str">"premium"</span>],
+  <span class="op">"adresse"</span>: {
+    <span class="op">"ville"</span>: <span class="str">"Paris"</span>,
+    <span class="op">"cp"</span>: <span class="str">"75001"</span>
+  }
+}
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Quand une API renvoie ce JSON dans n8n, on y accède avec <code>$json.nom</code>, <code>$json.tags[0]</code>, <code>$json.adresse.ville</code>…</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>Convertir entre JSON et JS</div>
+          <div class="js-code-block">
+<span class="cm">// JSON (texte) → Objet JavaScript</span>
+<span class="kw">const</span> <span class="var">texteJson</span> = <span class="str">'{"nom":"Alice","age":30}'</span>;
+<span class="kw">const</span> <span class="var">objet</span> = JSON.<span class="fn">parse</span>(<span class="var">texteJson</span>);
+<span class="var">objet</span>.<span class="fn">nom</span>  <span class="cm">// → "Alice"</span>
+
+<span class="cm">// Objet JavaScript → JSON (texte)</span>
+<span class="kw">const</span> <span class="var">user</span> = { <span class="op">nom</span>: <span class="str">"Alice"</span>, <span class="op">age</span>: <span class="num">30</span> };
+JSON.<span class="fn">stringify</span>(<span class="var">user</span>)
+<span class="cm">// → '{"nom":"Alice","age":30}'</span>
+
+JSON.<span class="fn">stringify</span>(<span class="var">user</span>, <span class="kw">null</span>, <span class="num">2</span>)
+<span class="cm">// → version formatée avec indentation</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> Dans n8n, cette conversion est automatique — les données des nœuds sont déjà des objets JS. Utiliser <code>JSON.parse()</code> uniquement si une valeur arrive sous forme de texte brut contenant du JSON.</div>
+        </div>
+
+        <div class="js-concept">
+          <div class="js-concept-title"><span class="dot"></span>En résumé — dans le contexte n8n</div>
+          <div class="js-code-block">
+<span class="cm">// Les données qui circulent entre les nœuds = objets JavaScript</span>
+<span class="cm">// $json = l'objet JS de l'item courant</span>
+<span class="cm">// Les APIs renvoient du JSON → n8n le convertit en JS automatiquement</span>
+
+<span class="cm">// Quand vous écrivez dans une expression :</span>
+<span class="cm">// {{ $json.email }}  ← vous utilisez du JavaScript</span>
+
+<span class="cm">// Quand vous voyez dans un output de nœud :</span>
+<span class="cm">// { "email": "alice@x.com" }  ← c'est la représentation JSON</span>
+<span class="cm">// Mais c'est un objet JS en mémoire</span>
+          </div>
+          <div class="js-arrow"><span class="arrow">→</span> <strong style="color:var(--text)">Retenir :</strong> JSON = le format de transport. JavaScript = le langage que vous utilisez pour manipuler ces données dans n8n.</div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

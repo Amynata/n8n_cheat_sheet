@@ -130,9 +130,23 @@
   /* AGENT */
   .agent-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
   .agent-core { background: var(--card2); border: 2px solid var(--pink); border-radius: 10px; padding: 0.6rem 1.5rem; font-weight: 700; color: var(--pink); font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
-  .agent-sub { display: flex; gap: 0.6rem; justify-content: center; }
-  .agent-block { background: var(--lime); color: #111; border-radius: 8px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.75rem; text-align: center; }
+  .agent-sub { display: flex; gap: 0.8rem; justify-content: center; align-items: flex-start; width: 100%; }
+
+  .agent-col { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; flex: 1; }
+
+  .agent-block { background: var(--lime); color: #111; border-radius: 8px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.75rem; text-align: center; width: 100%; }
   .agent-block small { display: block; font-weight: 400; font-size: 0.6rem; opacity: 0.7; }
+
+  .agent-chips { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; }
+  .agent-chip {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.22rem 0.5rem;
+    font-size: 0.63rem; font-family: 'Space Mono', monospace;
+    color: var(--muted); text-align: center;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .agent-chip:hover { border-color: var(--lime); color: var(--lime); }
+
   .tools-wrap { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
   .tool-chip { background: var(--card2); border: 1px solid var(--border); border-radius: 20px; padding: 0.2rem 0.6rem; font-size: 0.63rem; font-family: 'Space Mono', monospace; color: var(--muted); }
 
@@ -426,14 +440,36 @@
         AI Agent (Tools Agent)
       </div>
       <div class="agent-sub">
-        <div class="agent-block">AI Model<small>1:1 — requis</small></div>
-        <div class="agent-block">Memory<small>1:N</small></div>
-        <div class="agent-block">Tools<small>1:N</small></div>
-      </div>
-      <div class="tools-wrap">
-        <span class="tool-chip">OpenAI</span><span class="tool-chip">Claude</span><span class="tool-chip">Mistral</span>
-        <span class="tool-chip">Notion</span><span class="tool-chip">Calendar</span><span class="tool-chip">WhatsApp</span>
-        <span class="tool-chip">MCP Client</span><span class="tool-chip">SerpAPI</span>
+
+        <div class="agent-col">
+          <div class="agent-block">AI Model<small>1:1 — requis</small></div>
+          <div class="agent-chips">
+            <span class="agent-chip">OpenAI</span>
+            <span class="agent-chip">Claude</span>
+            <span class="agent-chip">Mistral</span>
+          </div>
+        </div>
+
+        <div class="agent-col">
+          <div class="agent-block">Memory<small>1:N</small></div>
+          <div class="agent-chips">
+            <span class="agent-chip">Buffer Memory</span>
+            <span class="agent-chip">Postgres Memory</span>
+            <span class="agent-chip">Redis Memory</span>
+          </div>
+        </div>
+
+        <div class="agent-col">
+          <div class="agent-block">Tools<small>1:N</small></div>
+          <div class="agent-chips">
+            <span class="agent-chip">Notion</span>
+            <span class="agent-chip">SerpAPI</span>
+            <span class="agent-chip">MCP Client</span>
+            <span class="agent-chip">Calendar</span>
+            <span class="agent-chip">WhatsApp</span>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -465,19 +501,19 @@
     <div class="pitfall"><div class="pitfall-num">5</div><div class="pitfall-text">Déployer sans tester les cas limites et erreurs</div></div>
   </div>
 
-  <!-- ══ SECTION 2 — TRIGGERS (pas de popup) ══ -->
+  <!-- ══ SECTION 2 — TRIGGERS ══ -->
   <div class="section-sep span3"><span>Nœuds Déclencheurs</span></div>
 
   <div class="card pink span3">
     <div class="card-label">Triggers</div>
     <div class="card-title">Trigger Nodes — Départ du workflow</div>
     <div class="node-grid3">
-      <div class="node-row"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="node-name ic-red">Manual</div><div class="node-desc">Exécution manuelle par l'utilisateur</div></div>
-      <div class="node-row"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></div><div class="node-name ic-green">Schedule</div><div class="node-desc">Exécute à intervalles définis (cron)</div></div>
-      <div class="node-row"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div><div class="node-name ic-blue">Form</div><div class="node-desc">Données soumises via un formulaire</div></div>
-      <div class="node-row"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="node-name ic-purple">Chat</div><div class="node-desc">Déclenché par message (Telegram, WhatsApp…)</div></div>
-      <div class="node-row"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="node-name ic-orange">Webhook</div><div class="node-desc">Requête HTTP entrante d'un système externe</div></div>
-      <div class="node-row"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div class="node-name ic-teal">Workflow Trigger</div><div class="node-desc">Appelé depuis un autre workflow</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-manual')"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="node-name ic-red">Manual</div><div class="node-desc">Exécution manuelle par l'utilisateur</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-schedule')"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></div><div class="node-name ic-green">Schedule</div><div class="node-desc">Exécute à intervalles définis (cron)</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-form')"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div><div class="node-name ic-blue">Form</div><div class="node-desc">Données soumises via un formulaire</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-chat')"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="node-name ic-purple">Chat</div><div class="node-desc">Déclenché par message (Telegram, WhatsApp…)</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-webhook')"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="node-name ic-orange">Webhook</div><div class="node-desc">Requête HTTP entrante d'un système externe</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-workflow')"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div class="node-name ic-teal">Workflow Trigger</div><div class="node-desc">Appelé depuis un autre workflow</div></div>
     </div>
   </div>
 
@@ -824,6 +860,92 @@
 
 <script>
 const nodes = {
+  // ── TRIGGER NODES ───────────────────────────────────────────────
+  'trigger-manual': {
+    name: 'Manual Trigger', cat: 'Trigger Node', color: '#F25C78',
+    iconBg: 'rgba(242,92,120,0.15)', iconColor: '#F25C78',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 3l14 9-14 9V3z"/></svg>',
+    desc: 'Déclenche le workflow manuellement en cliquant sur le bouton "Test Workflow" dans n8n. Idéal pour tester et développer un workflow sans avoir besoin d\'un déclencheur automatique.',
+    fields: [
+      { name: 'Aucun champ requis', req: false, desc: 'Ce trigger ne nécessite aucune configuration. Il se lance simplement au clic.', how: 'Cliquer sur "Test Workflow" en haut du canvas dans n8n' }
+    ],
+    tip: 'Utiliser ce trigger pendant la phase de développement. Le remplacer par un Schedule ou Webhook une fois le workflow prêt pour la production.'
+  },
+
+  'trigger-schedule': {
+    name: 'Schedule Trigger', cat: 'Trigger Node', color: '#C8F135',
+    iconBg: 'rgba(200,241,53,0.12)', iconColor: '#C8F135',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>',
+    desc: 'Déclenche le workflow automatiquement à des intervalles réguliers — toutes les X minutes, heures, jours, ou selon une expression cron personnalisée.',
+    fields: [
+      { name: 'Trigger Interval', req: true, desc: 'La fréquence d\'exécution : Minutes, Hours, Days, Weeks, Months, ou Custom (cron).', how: 'Sélectionner dans le menu déroulant selon la fréquence souhaitée' },
+      { name: 'Value', req: true, desc: 'La valeur numérique de l\'intervalle. Ex : 30 pour "toutes les 30 minutes".', how: 'Saisir un entier. Ex : 1 pour "toutes les heures", 24 pour "toutes les 24 heures"' },
+      { name: 'Cron Expression', req: false, desc: 'Expression cron pour des planifications avancées. Ex : "0 9 * * 1-5" = tous les jours de semaine à 9h.', how: 'Format : minute heure jour mois jour_semaine\nEx : 0 8 * * 1 = tous les lundis à 8h\nEx : */15 * * * * = toutes les 15 minutes\nUtiliser crontab.guru pour générer les expressions' },
+      { name: 'Timezone', req: false, desc: 'Fuseau horaire pour l\'exécution. Par défaut : UTC.', how: 'Dans "Options" → saisir le fuseau. Ex : Europe/Paris' }
+    ],
+    tip: 'Toujours vérifier le fuseau horaire si le workflow doit s\'exécuter à une heure précise locale. UTC ≠ heure de Paris.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger/'
+  },
+
+  'trigger-form': {
+    name: 'Form Trigger', cat: 'Trigger Node', color: '#6EC6F5',
+    iconBg: 'rgba(110,198,245,0.13)', iconColor: '#6EC6F5',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>',
+    desc: 'Crée automatiquement un formulaire web hébergé par n8n. Chaque soumission déclenche le workflow avec les données du formulaire.',
+    fields: [
+      { name: 'Form Title', req: true, desc: 'Le titre affiché en haut du formulaire.', how: 'Saisir le titre. Ex : "Demande de devis"' },
+      { name: 'Form Description', req: false, desc: 'Description ou instructions affichées sous le titre.', how: 'Texte libre pour guider l\'utilisateur du formulaire' },
+      { name: 'Form Fields', req: true, desc: 'Les champs du formulaire : nom, type (text, email, number, dropdown, date…), requis ou non.', how: 'Cliquer "+ Add Field" pour chaque champ\nChoisir le type adapté (email valide automatiquement le format)\nCocher "Required" pour les champs obligatoires' },
+      { name: 'Response Mode', req: true, desc: '"On Received" (réponse immédiate) ou "Using Respond to Webhook" (réponse personnalisée après traitement).', how: 'Choisir "On Received" pour un simple "Merci". Utiliser "Using Respond to Webhook" pour envoyer une confirmation personnalisée' }
+    ],
+    tip: 'L\'URL du formulaire est affichée dans le nœud une fois activé. La partager directement aux utilisateurs — pas besoin de code frontend.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/'
+  },
+
+  'trigger-chat': {
+    name: 'Chat Trigger', cat: 'Trigger Node', color: '#A78BFA',
+    iconBg: 'rgba(167,139,250,0.13)', iconColor: '#A78BFA',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    desc: 'Ouvre une interface de chat intégrée à n8n. Chaque message envoyé déclenche le workflow. Conçu pour être branché directement sur un nœud AI Agent.',
+    fields: [
+      { name: 'Mode', req: true, desc: '"Hosted Chat" (interface n8n) ou "Embedded Chat" (widget à intégrer sur un site web).', how: 'Choisir "Hosted Chat" pour tester rapidement sans site web' },
+      { name: 'Authentication', req: false, desc: 'Protéger l\'accès au chat par identifiant/mot de passe.', how: 'Activer dans "Options > Authentication" si le chat est public' },
+      { name: 'Initial Message', req: false, desc: 'Message de bienvenue affiché à l\'ouverture du chat.', how: 'Ex : "Bonjour ! Comment puis-je vous aider ?"' },
+      { name: 'Input Placeholder', req: false, desc: 'Texte indicatif dans la zone de saisie du chat.', how: 'Ex : "Posez votre question…"' }
+    ],
+    tip: 'C\'est le trigger le plus rapide pour construire un chatbot IA : Chat Trigger → AI Agent → réponse automatique.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.chattrigger/'
+  },
+
+  'trigger-webhook': {
+    name: 'Webhook Trigger', cat: 'Trigger Node', color: '#FF9F43',
+    iconBg: 'rgba(255,159,67,0.13)', iconColor: '#FF9F43',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    desc: 'Expose une URL HTTP unique. Quand un système externe envoie une requête POST/GET à cette URL, le workflow se déclenche avec les données reçues. C\'est le trigger universel pour connecter n\'importe quel service.',
+    fields: [
+      { name: 'HTTP Method', req: true, desc: 'La méthode HTTP acceptée : GET, POST, PUT, PATCH, DELETE, HEAD.', how: 'Choisir POST pour la majorité des cas (envoi de données). GET pour les requêtes sans corps.' },
+      { name: 'Path', req: true, desc: 'Le chemin URL unique du webhook. Ex : "mon-webhook" → URL = https://votre-n8n.com/webhook/mon-webhook', how: 'Saisir un nom unique et mémorable. Éviter les espaces (utiliser des tirets)' },
+      { name: 'Authentication', req: false, desc: 'Sécuriser le webhook : Basic Auth, Header Auth, JWT…', how: 'Recommandé en production ! Sinon n\'importe qui connaissant l\'URL peut déclencher le workflow' },
+      { name: 'Response Mode', req: true, desc: '"Immediately" (répond 200 OK instantanément) ou "Using Respond to Webhook" (réponse personnalisée).', how: 'Choisir "Immediately" si la réponse n\'est pas importante pour l\'appelant\nChoisir "Using Respond to Webhook" pour renvoyer des données traitées' },
+      { name: 'Response Data', req: false, desc: 'Si mode "Immediately" : quelles données renvoyer (all entries, first entry, no data…).', how: 'Sélectionner selon ce que le service appelant attend en retour' }
+    ],
+    tip: 'Utiliser l\'URL "Test Webhook" pendant le développement (active seulement quand n8n est ouvert) et l\'URL "Production Webhook" une fois déployé.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/'
+  },
+
+  'trigger-workflow': {
+    name: 'Workflow Trigger', cat: 'Trigger Node', color: '#2DD4BF',
+    iconBg: 'rgba(45,212,191,0.13)', iconColor: '#2DD4BF',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>',
+    desc: 'Permet à ce workflow d\'être appelé comme un sous-workflow depuis un autre workflow n8n via le nœud "Execute Workflow". Idéal pour modulariser et réutiliser de la logique.',
+    fields: [
+      { name: 'Aucune configuration requise', req: false, desc: 'Ce trigger se configure automatiquement. Les données reçues viennent du workflow appelant.', how: 'Dans le workflow parent : ajouter un nœud "Execute Workflow" et sélectionner ce workflow comme cible' },
+      { name: 'Input Data', req: false, desc: 'Les données que ce sous-workflow reçoit sont celles envoyées par le nœud "Execute Workflow" du workflow parent.', how: 'Dans le nœud "Execute Workflow" parent : activer "Pass Input Data" pour transmettre les items' }
+    ],
+    tip: 'Utiliser ce pattern pour créer des workflows réutilisables — par exemple un sous-workflow "Envoyer email de confirmation" appelé depuis plusieurs workflows différents.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.executeworkflowtrigger/'
+  },
+
   // ── CORE NODES ──────────────────────────────────────────────────
   'edit-fields': {
     name: 'Edit Fields (Set)', cat: 'Core Node — Données', color: '#C8F135',
