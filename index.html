@@ -628,7 +628,7 @@
     <div class="card-title" data-i18n="s6.expr.title">Expressions n8n</div>
     <div class="expr-list">
       <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.basic">basic</span><span class="expr-code">{{ $json["key"] }}</span></div>
-      <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.node-nom">node nomination</span><span class="expr-code">{{ $node["nodeName"].json["v"] }}</span></div>
+      <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.node-ref">node reference</span><span class="expr-code">{{ $('Node Name').item.json.field }}</span></div>
       <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.date">date</span><span class="expr-code">{{ $now.format('yyyy-MM-dd') }}</span></div>
       <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.condition">condition</span><span class="expr-code">{{ $json["price"] > 100 }}</span></div>
       <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.ternary">ternary</span><span class="expr-code">{{ $json["p"] > 100 ? "cher" : "cheap" }}</span></div>
@@ -648,13 +648,14 @@
     <div class="card-label" data-i18n="s6.settings.label">Configuration</div>
     <div class="card-title" data-i18n="s6.settings.title">Node Settings &amp; Erreurs</div>
     <div class="err-item"><span>Always Output Data</span><span data-i18n="s6.always-output">Retourne un item vide ⚠️ risque boucle IF</span></div>
-    <div class="err-item"><span>Execute Once</span><span data-i18n="s6.exec-once">Traite seulement le 1er item</span></div>
-    <div class="err-item"><span>Retry On Fail</span><span data-i18n="s6.retry">Réessaie jusqu'au succès</span></div>
+    <div class="err-item"><span>Execute Once</span><span data-i18n="s6.exec-once">Traite seulement le 1er item, ignore les suivants</span></div>
+    <div class="err-item"><span>Retry On Fail</span><span data-i18n="s6.retry">Réessaie en cas d'échec — configurer Max Tries et Wait (ms)</span></div>
+    <div class="err-item"><span>Timeout</span><span data-i18n="s6.timeout">Durée max d'exécution du nœud en secondes</span></div>
     <div class="err-item"><span>Notes</span><span data-i18n="s6.notes">Mémo affiché dans le flow</span></div>
-    <div style="font-size:0.68rem;font-weight:700;color:var(--blue);margin:0.6rem 0 0.4rem;" data-i18n="s6.error-title">Gestion des erreurs</div>
-    <div class="err-item"><span>Stop Workflow</span><span data-i18n="s6.stop">Stoppe tout à l'erreur</span></div>
-    <div class="err-item"><span>Continue</span><span data-i18n="s6.continue">Continue avec dernière donnée valide</span></div>
-    <div class="err-item" style="margin-bottom:0;"><span>Continue (error output)</span><span data-i18n="s6.continue-err">Passe l'erreur au nœud suivant</span></div>
+    <div style="font-size:0.68rem;font-weight:700;color:var(--blue);margin:0.6rem 0 0.4rem;" data-i18n="s6.error-title">Gestion des erreurs (On Error)</div>
+    <div class="err-item"><span>Stop Workflow</span><span data-i18n="s6.stop">Stoppe tout le workflow à l'erreur</span></div>
+    <div class="err-item"><span>Continue</span><span data-i18n="s6.continue">Continue avec la dernière donnée valide</span></div>
+    <div class="err-item" style="margin-bottom:0;"><span>Continue (error output)</span><span data-i18n="s6.continue-err">Passe les infos d'erreur au nœud suivant</span></div>
   </div>
 
   <div class="card dual">
@@ -1474,20 +1475,21 @@ const i18n = {
     's5.mysql': 'Requêtes SQL sur BDD',
     's6.sep': 'Expressions · Configuration · Best Practices',
     's6.expr.label': 'Données dynamiques', 's6.expr.title': 'Expressions n8n',
-    's6.expr.basic': 'basic', 's6.expr.node-nom': 'node nomination',
+    's6.expr.basic': 'basic', 's6.expr.node-ref': 'node reference',
     's6.expr.date': 'date', 's6.expr.condition': 'condition',
     's6.expr.ternary': 'ternary', 's6.expr.methods': 'méthodes',
     's6.expr.types': 'Types : String · Number · Boolean · Array · Object',
     's6.jsbtn': 'JavaScript Bases — comprendre le code n8n',
     's6.settings.label': 'Configuration', 's6.settings.title': 'Node Settings &amp; Erreurs',
     's6.always-output': 'Retourne un item vide ⚠️ risque boucle IF',
-    's6.exec-once': "Traite seulement le 1er item",
-    's6.retry': "Réessaie jusqu'au succès",
+    's6.exec-once': 'Traite seulement le 1er item, ignore les suivants',
+    's6.retry': "Réessaie en cas d'échec — configurer Max Tries et Wait (ms)",
+    's6.timeout': "Durée max d'exécution en secondes",
     's6.notes': 'Mémo affiché dans le flow',
-    's6.error-title': 'Gestion des erreurs',
-    's6.stop': "Stoppe tout à l'erreur",
-    's6.continue': 'Continue avec dernière donnée valide',
-    's6.continue-err': 'Passe l\'erreur au nœud suivant',
+    's6.error-title': 'Gestion des erreurs (On Error)',
+    's6.stop': "Stoppe tout le workflow à l'erreur",
+    's6.continue': 'Continue avec la dernière donnée valide',
+    's6.continue-err': "Passe les infos d'erreur au nœud suivant",
     's6.bp.label': 'Workflow', 's6.bp.title': 'Best Practices',
     's6.bp.1t': 'Nommer les nœuds', 's6.bp.1d': 'Noms clairs, pas "Node 1"',
     's6.bp.2t': "Tester d'abord", 's6.bp.2d': 'Manuel avant activation',
@@ -1573,20 +1575,21 @@ const i18n = {
     's5.mysql': 'SQL queries on databases',
     's6.sep': 'Expressions · Configuration · Best Practices',
     's6.expr.label': 'Dynamic data', 's6.expr.title': 'n8n Expressions',
-    's6.expr.basic': 'basic', 's6.expr.node-nom': 'node nomination',
+    's6.expr.basic': 'basic', 's6.expr.node-ref': 'node reference',
     's6.expr.date': 'date', 's6.expr.condition': 'condition',
     's6.expr.ternary': 'ternary', 's6.expr.methods': 'methods',
     's6.expr.types': 'Types: String · Number · Boolean · Array · Object',
     's6.jsbtn': 'JavaScript Basics — understand n8n code',
     's6.settings.label': 'Configuration', 's6.settings.title': 'Node Settings &amp; Errors',
     's6.always-output': 'Returns an empty item ⚠️ IF loop risk',
-    's6.exec-once': 'Processes only the first item',
-    's6.retry': 'Retries until success',
+    's6.exec-once': 'Processes only the first item, ignores the rest',
+    's6.retry': 'Retries on failure — configure Max Tries and Wait (ms)',
+    's6.timeout': 'Max execution duration in seconds',
     's6.notes': 'Memo displayed in the flow',
-    's6.error-title': 'Error handling',
+    's6.error-title': 'Error handling (On Error)',
     's6.stop': 'Stops the entire workflow on error',
     's6.continue': 'Continues with last valid data',
-    's6.continue-err': 'Passes the error to the next node',
+    's6.continue-err': 'Passes error info to the next node',
     's6.bp.label': 'Workflow', 's6.bp.title': 'Best Practices',
     's6.bp.1t': 'Name your nodes', 's6.bp.1d': 'Clear names, not "Node 1"',
     's6.bp.2t': 'Test first', 's6.bp.2d': 'Manual run before activating',
@@ -2051,16 +2054,20 @@ Array.<span class="fn">isArray</span>([<span class="num">1</span>,<span class="n
         </div>
 
         <div class="js-concept">
-          <div class="js-concept-title"><span class="dot"></span>🔹 $node — données d'un nœud précédent</div>
+          <div class="js-concept-title"><span class="dot"></span>🔹 $('Node Name') — données d'un nœud précédent</div>
+          <div class="js-concept-sub">Syntaxe actuelle pour référencer un nœud précis par son nom. L'ancienne syntaxe <code style="color:#F25C78">$node["nom"].json</code> est obsolète.</div>
           <div class="js-code-block">
-<span class="cm">// Accéder au résultat d'un nœud précis par son nom :</span>
-<span class="n8n">$node</span>[<span class="str">"Nom du nœud"</span>].<span class="fn">json</span>.<span class="fn">email</span>
-<span class="n8n">$node</span>[<span class="str">"HTTP Request"</span>].<span class="fn">json</span>.<span class="fn">data</span>
+<span class="cm">// Syntaxe actuelle ✅</span>
+$(<span class="str">'HTTP Request'</span>).<span class="fn">item</span>.<span class="fn">json</span>.<span class="fn">email</span>
+$(<span class="str">'Get Users'</span>).<span class="fn">item</span>.<span class="fn">json</span>.<span class="fn">data</span>
 
 <span class="cm">// Dans une expression :</span>
-<span class="cm">// {{ $node["Mon nœud"].json["champ"] }}</span>
+<span class="cm">// {{ $('Mon nœud').item.json.champ }}</span>
+
+<span class="cm">// Ancienne syntaxe ❌ (obsolète, à éviter)</span>
+<span class="cm">// $node["Mon nœud"].json["champ"]</span>
           </div>
-          <div class="js-arrow"><span class="arrow">→</span> Utile quand on veut combiner des données de deux nœuds différents sans Merge.</div>
+          <div class="js-arrow"><span class="arrow">→</span> Utile quand on veut combiner des données de deux nœuds différents sans Merge. Le nom doit correspondre exactement au nom du nœud dans le canvas.</div>
         </div>
 
         <div class="js-concept">
