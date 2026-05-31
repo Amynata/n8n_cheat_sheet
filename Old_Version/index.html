@@ -130,9 +130,23 @@
   /* AGENT */
   .agent-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
   .agent-core { background: var(--card2); border: 2px solid var(--pink); border-radius: 10px; padding: 0.6rem 1.5rem; font-weight: 700; color: var(--pink); font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
-  .agent-sub { display: flex; gap: 0.6rem; justify-content: center; }
-  .agent-block { background: var(--lime); color: #111; border-radius: 8px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.75rem; text-align: center; }
+  .agent-sub { display: flex; gap: 0.8rem; justify-content: center; align-items: flex-start; width: 100%; }
+
+  .agent-col { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; flex: 1; }
+
+  .agent-block { background: var(--lime); color: #111; border-radius: 8px; padding: 0.4rem 0.9rem; font-weight: 700; font-size: 0.75rem; text-align: center; width: 100%; }
   .agent-block small { display: block; font-weight: 400; font-size: 0.6rem; opacity: 0.7; }
+
+  .agent-chips { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; }
+  .agent-chip {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.22rem 0.5rem;
+    font-size: 0.63rem; font-family: 'Space Mono', monospace;
+    color: var(--muted); text-align: center;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .agent-chip:hover { border-color: var(--lime); color: var(--lime); }
+
   .tools-wrap { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
   .tool-chip { background: var(--card2); border: 1px solid var(--border); border-radius: 20px; padding: 0.2rem 0.6rem; font-size: 0.63rem; font-family: 'Space Mono', monospace; color: var(--muted); }
 
@@ -387,9 +401,30 @@
   .diff-table tr:last-child td { border-bottom: none; }
   .diff-table .th-js  { color: var(--yellow); }
   .diff-table .th-json { color: var(--orange); }
+
+  /* ── LANG TOGGLE ── */
+  .lang-toggle {
+    position: fixed; top: 1.2rem; right: 1.4rem; z-index: 500;
+    display: flex; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+  }
+  .lang-btn {
+    padding: 0.4rem 0.8rem; font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; font-weight: 700; cursor: pointer;
+    border: none; background: transparent; color: var(--muted);
+    transition: all 0.15s; letter-spacing: 1px;
+  }
+  .lang-btn.active { background: var(--pink); color: #fff; }
+  .lang-btn:hover:not(.active) { color: var(--text); }
 </style>
 </head>
 <body>
+
+<!-- ═══════════════ LANG TOGGLE ═══════════════ -->
+<div class="lang-toggle">
+  <button class="lang-btn active" onclick="setLang('fr')">FR</button>
+  <button class="lang-btn" onclick="setLang('en')">EN</button>
+</div>
 
 <!-- ═══════════════ MODAL ═══════════════ -->
 <div class="modal-overlay" id="modal" onclick="closeModal(event)">
@@ -409,410 +444,228 @@
 <!-- ═══════════════ PAGE ═══════════════ -->
 <header>
   <h1><span class="n8n">n8n</span> <span class="cs">Cheat Sheet</span> <span class="v2-badge">V2</span></h1>
-  <p class="subtitle">Cliquez sur un nœud pour voir sa configuration détaillée</p>
+  <p class="subtitle" data-i18n="subtitle">Cliquez sur un nœud pour voir sa configuration détaillée</p>
 </header>
 
 <div class="grid">
 
   <!-- ══ SECTION 1 ══ -->
-  <div class="section-sep span3"><span>Architecture &amp; Agent IA</span></div>
+  <div class="section-sep span3"><span data-i18n="s1.sep">Architecture &amp; Agent IA</span></div>
 
   <div class="card pink">
-    <div class="card-label">Architecture</div>
-    <div class="card-title">Structure AI Agent</div>
+    <div class="card-label" data-i18n="s1.arch.label">Architecture</div>
+    <div class="card-title" data-i18n="s1.arch.title">Structure AI Agent</div>
     <div class="agent-wrap">
       <div class="agent-core">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 15h.01M12 15h.01M16 15h.01"/></svg>
         AI Agent (Tools Agent)
       </div>
       <div class="agent-sub">
-        <div class="agent-block">AI Model<small>1:1 — requis</small></div>
-        <div class="agent-block">Memory<small>1:N</small></div>
-        <div class="agent-block">Tools<small>1:N</small></div>
-      </div>
-      <div class="tools-wrap">
-        <span class="tool-chip">OpenAI</span><span class="tool-chip">Claude</span><span class="tool-chip">Mistral</span>
-        <span class="tool-chip">Notion</span><span class="tool-chip">Calendar</span><span class="tool-chip">WhatsApp</span>
-        <span class="tool-chip">MCP Client</span><span class="tool-chip">SerpAPI</span>
+        <div class="agent-col">
+          <div class="agent-block">AI Model<small data-i18n="s1.required">1:1 — requis</small></div>
+          <div class="agent-chips">
+            <span class="agent-chip">OpenAI</span>
+            <span class="agent-chip">Claude</span>
+            <span class="agent-chip">Mistral</span>
+          </div>
+        </div>
+        <div class="agent-col">
+          <div class="agent-block">Memory<small>1:N</small></div>
+          <div class="agent-chips">
+            <span class="agent-chip">Buffer Memory</span>
+            <span class="agent-chip">Postgres Memory</span>
+            <span class="agent-chip">Redis Memory</span>
+          </div>
+        </div>
+        <div class="agent-col">
+          <div class="agent-block">Tools<small>1:N</small></div>
+          <div class="agent-chips">
+            <span class="agent-chip">Notion</span>
+            <span class="agent-chip">SerpAPI</span>
+            <span class="agent-chip">MCP Client</span>
+            <span class="agent-chip">Calendar</span>
+            <span class="agent-chip">WhatsApp</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="card lime">
-    <div class="card-label">System Message</div>
-    <div class="card-title">Construire un System Prompt</div>
+    <div class="card-label" data-i18n="s1.prompt.label">System Message</div>
+    <div class="card-title" data-i18n="s1.prompt.title">Construire un System Prompt</div>
     <div class="prompt-grid">
-      <div class="prompt-item"><div class="lbl">Persona</div><div class="val">Rôle de l'agent</div></div>
-      <div class="prompt-item l"><div class="lbl">Task</div><div class="val">Ce qu'il doit faire</div></div>
-      <div class="prompt-item o"><div class="lbl">Context</div><div class="val">Objectif global</div></div>
-      <div class="prompt-item b"><div class="lbl">Format</div><div class="val">Format de l'output</div></div>
+      <div class="prompt-item"><div class="lbl">Persona</div><div class="val" data-i18n="s1.prompt.persona">Rôle de l'agent</div></div>
+      <div class="prompt-item l"><div class="lbl">Task</div><div class="val" data-i18n="s1.prompt.task">Ce qu'il doit faire</div></div>
+      <div class="prompt-item o"><div class="lbl">Context</div><div class="val" data-i18n="s1.prompt.context">Objectif global</div></div>
+      <div class="prompt-item b"><div class="lbl">Format</div><div class="val" data-i18n="s1.prompt.format">Format de l'output</div></div>
     </div>
     <div style="background:#0a0a10;border-radius:7px;padding:0.7rem;font-family:'Space Mono',monospace;font-size:0.65rem;color:#aaa;line-height:1.8;">
-      <span style="color:var(--lime)">Persona :</span> Tu es un assistant commercial…<br>
-      <span style="color:var(--lime)">Task :</span> Réponds aux demandes clients…<br>
-      <span style="color:var(--lime)">Context :</span> Pour une boutique e-commerce…<br>
-      <span style="color:var(--lime)">Format :</span> Réponse courte, bullet points
+      <span style="color:var(--lime)">Persona :</span> <span data-i18n="s1.prompt.ex.persona">Tu es un assistant commercial…</span><br>
+      <span style="color:var(--lime)">Task :</span> <span data-i18n="s1.prompt.ex.task">Réponds aux demandes clients…</span><br>
+      <span style="color:var(--lime)">Context :</span> <span data-i18n="s1.prompt.ex.context">Pour une boutique e-commerce…</span><br>
+      <span style="color:var(--lime)">Format :</span> <span data-i18n="s1.prompt.ex.format">Réponse courte, bullet points</span>
     </div>
   </div>
 
   <div class="card orange">
-    <div class="card-label">Agents IA</div>
-    <div class="card-title">5 Pièges à éviter</div>
-    <div class="pitfall"><div class="pitfall-num">1</div><div class="pitfall-text">System prompt vague — définir clairement le rôle</div></div>
-    <div class="pitfall"><div class="pitfall-num">2</div><div class="pitfall-text">Trop d'outils d'un coup → l'agent se perd</div></div>
-    <div class="pitfall"><div class="pitfall-num">3</div><div class="pitfall-text">Négliger la mémoire (contextuelle vs persistante)</div></div>
-    <div class="pitfall"><div class="pitfall-num">4</div><div class="pitfall-text">Ignorer les limites LLM : hallucinations, contexte</div></div>
-    <div class="pitfall"><div class="pitfall-num">5</div><div class="pitfall-text">Déployer sans tester les cas limites et erreurs</div></div>
+    <div class="card-label" data-i18n="s1.pitfalls.label">Agents IA</div>
+    <div class="card-title" data-i18n="s1.pitfalls.title">5 Pièges à éviter</div>
+    <div class="pitfall"><div class="pitfall-num">1</div><div class="pitfall-text" data-i18n="s1.pitfalls.1">System prompt vague — définir clairement le rôle</div></div>
+    <div class="pitfall"><div class="pitfall-num">2</div><div class="pitfall-text" data-i18n="s1.pitfalls.2">Trop d'outils d'un coup → l'agent se perd</div></div>
+    <div class="pitfall"><div class="pitfall-num">3</div><div class="pitfall-text" data-i18n="s1.pitfalls.3">Négliger la mémoire (contextuelle vs persistante)</div></div>
+    <div class="pitfall"><div class="pitfall-num">4</div><div class="pitfall-text" data-i18n="s1.pitfalls.4">Ignorer les limites LLM : hallucinations, contexte</div></div>
+    <div class="pitfall"><div class="pitfall-num">5</div><div class="pitfall-text" data-i18n="s1.pitfalls.5">Déployer sans tester les cas limites et erreurs</div></div>
   </div>
 
-  <!-- ══ SECTION 2 — TRIGGERS (pas de popup) ══ -->
-  <div class="section-sep span3"><span>Nœuds Déclencheurs</span></div>
+  <!-- ══ SECTION 2 — TRIGGERS ══ -->
+  <div class="section-sep span3"><span data-i18n="s2.sep">Nœuds Déclencheurs</span></div>
 
   <div class="card pink span3">
-    <div class="card-label">Triggers</div>
-    <div class="card-title">Trigger Nodes — Départ du workflow</div>
+    <div class="card-label" data-i18n="s2.label">Triggers</div>
+    <div class="card-title" data-i18n="s2.title">Trigger Nodes — Départ du workflow</div>
     <div class="node-grid3">
-      <div class="node-row"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="node-name ic-red">Manual</div><div class="node-desc">Exécution manuelle par l'utilisateur</div></div>
-      <div class="node-row"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></div><div class="node-name ic-green">Schedule</div><div class="node-desc">Exécute à intervalles définis (cron)</div></div>
-      <div class="node-row"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div><div class="node-name ic-blue">Form</div><div class="node-desc">Données soumises via un formulaire</div></div>
-      <div class="node-row"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="node-name ic-purple">Chat</div><div class="node-desc">Déclenché par message (Telegram, WhatsApp…)</div></div>
-      <div class="node-row"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="node-name ic-orange">Webhook</div><div class="node-desc">Requête HTTP entrante d'un système externe</div></div>
-      <div class="node-row"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div class="node-name ic-teal">Workflow Trigger</div><div class="node-desc">Appelé depuis un autre workflow</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-manual')"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="node-name ic-red">Manual</div><div class="node-desc" data-i18n="s2.manual">Exécution manuelle par l'utilisateur</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-schedule')"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></div><div class="node-name ic-green">Schedule</div><div class="node-desc" data-i18n="s2.schedule">Exécute à intervalles définis (cron)</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-form')"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div><div class="node-name ic-blue">Form</div><div class="node-desc" data-i18n="s2.form">Données soumises via un formulaire</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-chat')"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="node-name ic-purple">Chat</div><div class="node-desc" data-i18n="s2.chat">Déclenché par message (Telegram, WhatsApp…)</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-webhook')"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="node-name ic-orange">Webhook</div><div class="node-desc" data-i18n="s2.webhook">Requête HTTP entrante d'un système externe</div></div>
+      <div class="node-row clickable" onclick="openModal('trigger-workflow')"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div class="node-name ic-teal">Workflow Trigger</div><div class="node-desc" data-i18n="s2.wftrigger">Appelé depuis un autre workflow</div></div>
     </div>
   </div>
 
-  <!-- ══ SECTION 3 — CORE NODES (avec popup) ══ -->
-  <div class="section-sep span3"><span>Core Nodes</span></div>
+  <!-- ══ SECTION 3 — CORE NODES ══ -->
+  <div class="section-sep span3"><span data-i18n="s3.sep">Core Nodes</span></div>
 
   <div class="card lime">
-    <div class="card-label">Traitement de données</div>
-    <div class="card-title">Core Nodes — Données</div>
-
-    <div class="node-row clickable" onclick="openModal('edit-fields')">
-      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-      <div class="node-name ic-green">Edit Fields</div>
-      <div class="node-desc">Créer / modifier des champs (Set)</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('filter')">
-      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46"/></svg></div>
-      <div class="node-name ic-orange">Filter</div>
-      <div class="node-desc">Filtrer les items selon des conditions</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('merge')">
-      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg></div>
-      <div class="node-name ic-blue">Merge</div>
-      <div class="node-desc">Combiner deux flux de données</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('aggregate')">
-      <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
-      <div class="node-name ic-purple">Aggregate</div>
-      <div class="node-desc">Regrouper et résumer des données</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('http')">
-      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-      <div class="node-name ic-orange">HTTP Request</div>
-      <div class="node-desc">Appeler n'importe quelle API externe</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('code')">
-      <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg></div>
-      <div class="node-name ic-purple">Code</div>
-      <div class="node-desc">JavaScript personnalisé</div>
-    </div>
+    <div class="card-label" data-i18n="s3.data.label">Traitement de données</div>
+    <div class="card-title" data-i18n="s3.data.title">Core Nodes — Données</div>
+    <div class="node-row clickable" onclick="openModal('edit-fields')"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="node-name ic-green">Edit Fields</div><div class="node-desc" data-i18n="s3.edit-fields">Créer / modifier des champs (Set)</div></div>
+    <div class="node-row clickable" onclick="openModal('filter')"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46"/></svg></div><div class="node-name ic-orange">Filter</div><div class="node-desc" data-i18n="s3.filter">Filtrer les items selon des conditions</div></div>
+    <div class="node-row clickable" onclick="openModal('merge')"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg></div><div class="node-name ic-blue">Merge</div><div class="node-desc" data-i18n="s3.merge">Combiner deux flux de données</div></div>
+    <div class="node-row clickable" onclick="openModal('aggregate')"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div><div class="node-name ic-purple">Aggregate</div><div class="node-desc" data-i18n="s3.aggregate">Regrouper et résumer des données</div></div>
+    <div class="node-row clickable" onclick="openModal('http')"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><div class="node-name ic-orange">HTTP Request</div><div class="node-desc" data-i18n="s3.http">Appeler n'importe quelle API externe</div></div>
+    <div class="node-row clickable" onclick="openModal('code')"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg></div><div class="node-name ic-purple">Code</div><div class="node-desc" data-i18n="s3.code">JavaScript personnalisé</div></div>
   </div>
 
   <div class="card blue">
-    <div class="card-label">Logique &amp; Contrôle</div>
-    <div class="card-title">Core Nodes — Logique</div>
-
-    <div class="node-row clickable" onclick="openModal('if')">
-      <div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg></div>
-      <div class="node-name ic-red">IF</div>
-      <div class="node-desc">Bifurcation conditionnelle</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('loop')">
-      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
-      <div class="node-name ic-orange">Loop Over Items</div>
-      <div class="node-desc">Itérer sur des items</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('split')">
-      <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
-      <div class="node-name ic-purple">Split Out</div>
-      <div class="node-desc">Éclater un tableau en items</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('wait')">
-      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div>
-      <div class="node-name ic-blue">Wait</div>
-      <div class="node-desc">Mettre le workflow en pause</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('remove-dup')">
-      <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg></div>
-      <div class="node-name ic-teal">Remove Duplicates</div>
-      <div class="node-desc">Supprimer les doublons</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('stop-error')">
-      <div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
-      <div class="node-name ic-red">Stop &amp; Error</div>
-      <div class="node-desc">Stopper / générer une erreur</div>
-    </div>
+    <div class="card-label" data-i18n="s3.logic.label">Logique &amp; Contrôle</div>
+    <div class="card-title" data-i18n="s3.logic.title">Core Nodes — Logique</div>
+    <div class="node-row clickable" onclick="openModal('if')"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg></div><div class="node-name ic-red">IF</div><div class="node-desc" data-i18n="s3.if">Bifurcation conditionnelle</div></div>
+    <div class="node-row clickable" onclick="openModal('loop')"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div><div class="node-name ic-orange">Loop Over Items</div><div class="node-desc" data-i18n="s3.loop">Itérer sur des items</div></div>
+    <div class="node-row clickable" onclick="openModal('split')"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div><div class="node-name ic-purple">Split Out</div><div class="node-desc" data-i18n="s3.split">Éclater un tableau en items</div></div>
+    <div class="node-row clickable" onclick="openModal('wait')"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div><div class="node-name ic-blue">Wait</div><div class="node-desc" data-i18n="s3.wait">Mettre le workflow en pause</div></div>
+    <div class="node-row clickable" onclick="openModal('remove-dup')"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg></div><div class="node-name ic-teal">Remove Duplicates</div><div class="node-desc" data-i18n="s3.remove-dup">Supprimer les doublons</div></div>
+    <div class="node-row clickable" onclick="openModal('stop-error')"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="node-name ic-red">Stop &amp; Error</div><div class="node-desc" data-i18n="s3.stop-error">Stopper / générer une erreur</div></div>
   </div>
 
   <div class="card orange">
-    <div class="card-label">Fichiers &amp; I/O</div>
-    <div class="card-title">Core Nodes — I/O</div>
-
-    <div class="node-row clickable" onclick="openModal('extract-file')">
-      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg></div>
-      <div class="node-name ic-blue">Extract from File</div>
-      <div class="node-desc">Extraire données d'un fichier</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('convert-file')">
-      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M12 12v6"/><path d="M9 15l3-3 3 3"/></svg></div>
-      <div class="node-name ic-green">Convert to File</div>
-      <div class="node-desc">Convertir données en fichier</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('sort')">
-      <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 6l4-3 4 3"/><path d="M8 18l4 3 4-3"/></svg></div>
-      <div class="node-name ic-teal">Sort</div>
-      <div class="node-desc">Trier les données par critère</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('summarize')">
-      <div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
-      <div class="node-name ic-yellow">Summarize</div>
-      <div class="node-desc">Résumer, compter, calculer</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('limit')">
-      <div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div>
-      <div class="node-name ic-yellow">Limit</div>
-      <div class="node-desc">Limiter le nombre d'items</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('crypto')">
-      <div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
-      <div class="node-name ic-red">Crypto</div>
-      <div class="node-desc">Chiffrer, hacher, signer</div>
-    </div>
+    <div class="card-label" data-i18n="s3.io.label">Fichiers &amp; I/O</div>
+    <div class="card-title" data-i18n="s3.io.title">Core Nodes — I/O</div>
+    <div class="node-row clickable" onclick="openModal('extract-file')"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg></div><div class="node-name ic-blue">Extract from File</div><div class="node-desc" data-i18n="s3.extract-file">Extraire données d'un fichier</div></div>
+    <div class="node-row clickable" onclick="openModal('convert-file')"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M12 12v6"/><path d="M9 15l3-3 3 3"/></svg></div><div class="node-name ic-green">Convert to File</div><div class="node-desc" data-i18n="s3.convert-file">Convertir données en fichier</div></div>
+    <div class="node-row clickable" onclick="openModal('sort')"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 6l4-3 4 3"/><path d="M8 18l4 3 4-3"/></svg></div><div class="node-name ic-teal">Sort</div><div class="node-desc" data-i18n="s3.sort">Trier les données par critère</div></div>
+    <div class="node-row clickable" onclick="openModal('summarize')"><div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><div class="node-name ic-yellow">Summarize</div><div class="node-desc" data-i18n="s3.summarize">Résumer, compter, calculer</div></div>
+    <div class="node-row clickable" onclick="openModal('limit')"><div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></div><div class="node-name ic-yellow">Limit</div><div class="node-desc" data-i18n="s3.limit">Limiter le nombre d'items</div></div>
+    <div class="node-row clickable" onclick="openModal('crypto')"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div class="node-name ic-red">Crypto</div><div class="node-desc" data-i18n="s3.crypto">Chiffrer, hacher, signer</div></div>
   </div>
 
   <!-- ══ SECTION 4 — AI NODES ══ -->
-  <div class="section-sep span3"><span>Nœuds IA — LangChain</span></div>
+  <div class="section-sep span3"><span data-i18n="s4.sep">Nœuds IA — LangChain</span></div>
 
   <div class="card purple span3">
-    <div class="card-label">Intelligence Artificielle</div>
-    <div class="card-title">AI Nodes — Agents, Chaînes &amp; Mémoire</div>
+    <div class="card-label" data-i18n="s4.label">Intelligence Artificielle</div>
+    <div class="card-title" data-i18n="s4.title">AI Nodes — Agents, Chaînes &amp; Mémoire</div>
     <div class="node-grid3">
-
-      <div class="node-row clickable" onclick="openModal('ai-agent')">
-        <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 15h.01M12 15h.01M16 15h.01"/></svg></div>
-        <div class="node-name ic-purple">AI Agent</div>
-        <div class="node-desc">Agent autonome avec outils</div>
-      </div>
-
-      <div class="node-row clickable" onclick="openModal('basic-llm')">
-        <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-        <div class="node-name ic-blue">Basic LLM Chain</div>
-        <div class="node-desc">Appel simple à un LLM</div>
-      </div>
-
-      <div class="node-row clickable" onclick="openModal('summarization-chain')">
-        <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
-        <div class="node-name ic-teal">Summarization Chain</div>
-        <div class="node-desc">Résumer des documents longs</div>
-      </div>
-
-      <div class="node-row clickable" onclick="openModal('info-extractor')">
-        <div class="node-icon bg-pink2"><svg viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        <div class="node-name ic-pink2">Information Extractor</div>
-        <div class="node-desc">Extraire infos structurées</div>
-      </div>
-
-      <div class="node-row clickable" onclick="openModal('text-classifier')">
-        <div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-        <div class="node-name ic-yellow">Text Classifier</div>
-        <div class="node-desc">Classer un texte en catégories</div>
-      </div>
-
-      <div class="node-row clickable" onclick="openModal('vector-store')">
-        <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
-        <div class="node-name ic-orange">Vector Store</div>
-        <div class="node-desc">Stocker / requêter des embeddings</div>
-      </div>
-
-      <div class="node-row clickable" onclick="openModal('guardrails')">
-        <div class="node-icon bg-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-        <div class="node-name ic-indigo">Guardrails</div>
-        <div class="node-desc">Sécuriser les sorties du LLM</div>
-      </div>
-
-      <div class="node-row clickable" onclick="openModal('chat-memory')">
-        <div class="node-icon bg-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div>
-        <div class="node-name ic-cyan">Chat Memory Manager</div>
-        <div class="node-desc">Gérer la mémoire de conversation</div>
-      </div>
-
-      <div class="node-row clickable" onclick="openModal('doc-loader')">
-        <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div>
-        <div class="node-name ic-green">Document Loader</div>
-        <div class="node-desc">Charger des docs (PDF, CSV…)</div>
-      </div>
-
+      <div class="node-row clickable" onclick="openModal('ai-agent')"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 15h.01M12 15h.01M16 15h.01"/></svg></div><div class="node-name ic-purple">AI Agent</div><div class="node-desc" data-i18n="s4.ai-agent">Agent autonome avec outils</div></div>
+      <div class="node-row clickable" onclick="openModal('basic-llm')"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="node-name ic-blue">Basic LLM Chain</div><div class="node-desc" data-i18n="s4.basic-llm">Appel simple à un LLM</div></div>
+      <div class="node-row clickable" onclick="openModal('summarization-chain')"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div><div class="node-name ic-teal">Summarization Chain</div><div class="node-desc" data-i18n="s4.sumchain">Résumer des documents longs</div></div>
+      <div class="node-row clickable" onclick="openModal('info-extractor')"><div class="node-icon bg-pink2"><svg viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="node-name ic-pink2">Information Extractor</div><div class="node-desc" data-i18n="s4.info-extractor">Extraire infos structurées</div></div>
+      <div class="node-row clickable" onclick="openModal('text-classifier')"><div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><div class="node-name ic-yellow">Text Classifier</div><div class="node-desc" data-i18n="s4.text-classifier">Classer un texte en catégories</div></div>
+      <div class="node-row clickable" onclick="openModal('vector-store')"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><div class="node-name ic-orange">Vector Store</div><div class="node-desc" data-i18n="s4.vector-store">Stocker / requêter des embeddings</div></div>
+      <div class="node-row clickable" onclick="openModal('guardrails')"><div class="node-icon bg-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="node-name ic-indigo">Guardrails</div><div class="node-desc" data-i18n="s4.guardrails">Sécuriser les sorties du LLM</div></div>
+      <div class="node-row clickable" onclick="openModal('chat-memory')"><div class="node-icon bg-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div><div class="node-name ic-cyan">Chat Memory Manager</div><div class="node-desc" data-i18n="s4.chat-memory">Gérer la mémoire de conversation</div></div>
+      <div class="node-row clickable" onclick="openModal('doc-loader')"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div><div class="node-name ic-green">Document Loader</div><div class="node-desc" data-i18n="s4.doc-loader">Charger des docs (PDF, CSV…)</div></div>
     </div>
   </div>
 
   <!-- ══ SECTION 5 — INTEGRATIONS ══ -->
-  <div class="section-sep span3"><span>Intégrations Populaires</span></div>
+  <div class="section-sep span3"><span data-i18n="s5.sep">Intégrations Populaires</span></div>
 
   <div class="card blue">
-    <div class="card-label">Google &amp; Productivité</div>
-    <div class="card-title">Intégrations — G Suite</div>
-
-    <div class="node-row clickable" onclick="openModal('google-sheets')">
-      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
-      <div class="node-name ic-green">Google Sheets</div>
-      <div class="node-desc">Lire / écrire dans des feuilles</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('gmail')">
-      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-      <div class="node-name ic-blue">Gmail</div>
-      <div class="node-desc">Envoyer / recevoir des emails</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('google-calendar')">
-      <div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-      <div class="node-name ic-yellow">Google Calendar</div>
-      <div class="node-desc">Créer / lire des événements</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('google-drive')">
-      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
-      <div class="node-name ic-orange">Google Drive</div>
-      <div class="node-desc">Gérer fichiers et dossiers</div>
-    </div>
+    <div class="card-label" data-i18n="s5.gsuite.label">Google &amp; Productivité</div>
+    <div class="card-title" data-i18n="s5.gsuite.title">Intégrations — G Suite</div>
+    <div class="node-row clickable" onclick="openModal('google-sheets')"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><div class="node-name ic-green">Google Sheets</div><div class="node-desc" data-i18n="s5.gsheets">Lire / écrire dans des feuilles</div></div>
+    <div class="node-row clickable" onclick="openModal('gmail')"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div class="node-name ic-blue">Gmail</div><div class="node-desc" data-i18n="s5.gmail">Envoyer / recevoir des emails</div></div>
+    <div class="node-row clickable" onclick="openModal('google-calendar')"><div class="node-icon bg-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="node-name ic-yellow">Google Calendar</div><div class="node-desc" data-i18n="s5.gcal">Créer / lire des événements</div></div>
+    <div class="node-row clickable" onclick="openModal('google-drive')"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><div class="node-name ic-orange">Google Drive</div><div class="node-desc" data-i18n="s5.gdrive">Gérer fichiers et dossiers</div></div>
   </div>
 
   <div class="card teal">
-    <div class="card-label">Communication</div>
-    <div class="card-title">Intégrations — Messaging</div>
-
-    <div class="node-row clickable" onclick="openModal('telegram')">
-      <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-      <div class="node-name ic-teal">Telegram</div>
-      <div class="node-desc">Envoyer / recevoir messages bot</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('whatsapp')">
-      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21 16.92z"/></svg></div>
-      <div class="node-name ic-green">WhatsApp</div>
-      <div class="node-desc">Messaging WhatsApp Business</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('slack')">
-      <div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
-      <div class="node-name ic-purple">Slack</div>
-      <div class="node-desc">Messages dans des canaux</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('discord')">
-      <div class="node-icon bg-pink2"><svg viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
-      <div class="node-name ic-pink2">Discord</div>
-      <div class="node-desc">Messages et webhooks Discord</div>
-    </div>
+    <div class="card-label" data-i18n="s5.msg.label">Communication</div>
+    <div class="card-title" data-i18n="s5.msg.title">Intégrations — Messaging</div>
+    <div class="node-row clickable" onclick="openModal('telegram')"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="node-name ic-teal">Telegram</div><div class="node-desc" data-i18n="s5.telegram">Envoyer / recevoir messages bot</div></div>
+    <div class="node-row clickable" onclick="openModal('whatsapp')"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21 16.92z"/></svg></div><div class="node-name ic-green">WhatsApp</div><div class="node-desc" data-i18n="s5.whatsapp">Messaging WhatsApp Business</div></div>
+    <div class="node-row clickable" onclick="openModal('slack')"><div class="node-icon bg-purple"><svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div><div class="node-name ic-purple">Slack</div><div class="node-desc" data-i18n="s5.slack">Messages dans des canaux</div></div>
+    <div class="node-row clickable" onclick="openModal('discord')"><div class="node-icon bg-pink2"><svg viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div><div class="node-name ic-pink2">Discord</div><div class="node-desc" data-i18n="s5.discord">Messages et webhooks Discord</div></div>
   </div>
 
   <div class="card orange">
-    <div class="card-label">Outils &amp; Bases de données</div>
-    <div class="card-title">Intégrations — Business</div>
-
-    <div class="node-row clickable" onclick="openModal('notion')">
-      <div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
-      <div class="node-name ic-teal">Notion</div>
-      <div class="node-desc">Pages et bases de données</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('github')">
-      <div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></div>
-      <div class="node-name ic-blue">GitHub</div>
-      <div class="node-desc">Issues, repos, PRs</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('airtable')">
-      <div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
-      <div class="node-name ic-orange">Airtable</div>
-      <div class="node-desc">Base de données no-code</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('stripe')">
-      <div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-      <div class="node-name ic-green">Stripe</div>
-      <div class="node-desc">Paiements et abonnements</div>
-    </div>
-
-    <div class="node-row clickable" onclick="openModal('mysql')">
-      <div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
-      <div class="node-name ic-red">MySQL / Postgres</div>
-      <div class="node-desc">Requêtes SQL sur BDD</div>
-    </div>
+    <div class="card-label" data-i18n="s5.biz.label">Outils &amp; Bases de données</div>
+    <div class="card-title" data-i18n="s5.biz.title">Intégrations — Business</div>
+    <div class="node-row clickable" onclick="openModal('notion')"><div class="node-icon bg-teal"><svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div class="node-name ic-teal">Notion</div><div class="node-desc" data-i18n="s5.notion">Pages et bases de données</div></div>
+    <div class="node-row clickable" onclick="openModal('github')"><div class="node-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="#6EC6F5" stroke-width="2.2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></div><div class="node-name ic-blue">GitHub</div><div class="node-desc" data-i18n="s5.github">Issues, repos, PRs</div></div>
+    <div class="node-row clickable" onclick="openModal('airtable')"><div class="node-icon bg-orange"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><div class="node-name ic-orange">Airtable</div><div class="node-desc" data-i18n="s5.airtable">Base de données no-code</div></div>
+    <div class="node-row clickable" onclick="openModal('stripe')"><div class="node-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="#C8F135" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="node-name ic-green">Stripe</div><div class="node-desc" data-i18n="s5.stripe">Paiements et abonnements</div></div>
+    <div class="node-row clickable" onclick="openModal('mysql')"><div class="node-icon bg-red"><svg viewBox="0 0 24 24" fill="none" stroke="#F25C78" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><div class="node-name ic-red">MySQL / Postgres</div><div class="node-desc" data-i18n="s5.mysql">Requêtes SQL sur BDD</div></div>
   </div>
 
   <!-- ══ SECTION 6 ══ -->
-  <div class="section-sep span3"><span>Expressions · Configuration · Best Practices</span></div>
+  <div class="section-sep span3"><span data-i18n="s6.sep">Expressions · Configuration · Best Practices</span></div>
 
   <div class="card lime">
-    <div class="card-label">Données dynamiques</div>
-    <div class="card-title">Expressions n8n</div>
+    <div class="card-label" data-i18n="s6.expr.label">Données dynamiques</div>
+    <div class="card-title" data-i18n="s6.expr.title">Expressions n8n</div>
     <div class="expr-list">
-      <div class="expr-row"><span class="expr-type">basic</span><span class="expr-code">{{ $json["key"] }}</span></div>
-      <div class="expr-row"><span class="expr-type">node nomination</span><span class="expr-code">{{ $node["nodeName"].json["v"] }}</span></div>
-      <div class="expr-row"><span class="expr-type">date</span><span class="expr-code">{{ $now.format('yyyy-MM-dd') }}</span></div>
-      <div class="expr-row"><span class="expr-type">condition</span><span class="expr-code">{{ $json["price"] > 100 }}</span></div>
-      <div class="expr-row"><span class="expr-type">ternary</span><span class="expr-code">{{ $json["p"] > 100 ? "cher" : "cheap" }}</span></div>
-      <div class="expr-row"><span class="expr-type">méthodes</span><span class="expr-code">$jmespath() / $fromAI() / $max()</span></div>
+      <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.basic">basic</span><span class="expr-code">{{ $json["key"] }}</span></div>
+      <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.node-ref">node reference</span><span class="expr-code">{{ $('Node Name').item.json.field }}</span></div>
+      <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.date">date</span><span class="expr-code">{{ $now.format('yyyy-MM-dd') }}</span></div>
+      <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.condition">condition</span><span class="expr-code">{{ $json["price"] > 100 }}</span></div>
+      <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.ternary">ternary</span><span class="expr-code">{{ $json["p"] > 100 ? "cher" : "cheap" }}</span></div>
+      <div class="expr-row"><span class="expr-type" data-i18n="s6.expr.methods">méthodes</span><span class="expr-code">$jmespath() / $fromAI() / $max()</span></div>
       <div class="expr-row"><span class="expr-type">metadata</span><span class="expr-code">$execution / $prevNode / $now</span></div>
     </div>
-    <div style="margin-top:0.7rem;font-size:0.62rem;font-family:'Space Mono',monospace;color:var(--muted);">
+    <div style="margin-top:0.7rem;font-size:0.62rem;font-family:'Space Mono',monospace;color:var(--muted);" data-i18n="s6.expr.types">
       Types : String · Number · Boolean · Array · Object
     </div>
     <button class="js-btn" onclick="openJSModal()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
-      JavaScript Bases — comprendre le code n8n
+      <span data-i18n="s6.jsbtn">JavaScript Bases — comprendre le code n8n</span>
     </button>
   </div>
 
   <div class="card blue">
-    <div class="card-label">Configuration</div>
-    <div class="card-title">Node Settings &amp; Erreurs</div>
-    <div class="err-item"><span>Always Output Data</span><span>Retourne un item vide ⚠️ risque boucle IF</span></div>
-    <div class="err-item"><span>Execute Once</span><span>Traite seulement le 1er item</span></div>
-    <div class="err-item"><span>Retry On Fail</span><span>Réessaie jusqu'au succès</span></div>
-    <div class="err-item"><span>Notes</span><span>Mémo affiché dans le flow</span></div>
-    <div style="font-size:0.68rem;font-weight:700;color:var(--blue);margin:0.6rem 0 0.4rem;">Gestion des erreurs</div>
-    <div class="err-item"><span>Stop Workflow</span><span>Stoppe tout à l'erreur</span></div>
-    <div class="err-item"><span>Continue</span><span>Continue avec dernière donnée valide</span></div>
-    <div class="err-item" style="margin-bottom:0;"><span>Continue (error output)</span><span>Passe l'erreur au nœud suivant</span></div>
+    <div class="card-label" data-i18n="s6.settings.label">Configuration</div>
+    <div class="card-title" data-i18n="s6.settings.title">Node Settings &amp; Erreurs</div>
+    <div class="err-item"><span>Always Output Data</span><span data-i18n="s6.always-output">Retourne un item vide ⚠️ risque boucle IF</span></div>
+    <div class="err-item"><span>Execute Once</span><span data-i18n="s6.exec-once">Traite seulement le 1er item, ignore les suivants</span></div>
+    <div class="err-item"><span>Retry On Fail</span><span data-i18n="s6.retry">Réessaie en cas d'échec — configurer Max Tries et Wait (ms)</span></div>
+    <div class="err-item"><span>Timeout</span><span data-i18n="s6.timeout">Durée max d'exécution du nœud en secondes</span></div>
+    <div class="err-item"><span>Notes</span><span data-i18n="s6.notes">Mémo affiché dans le flow</span></div>
+    <div style="font-size:0.68rem;font-weight:700;color:var(--blue);margin:0.6rem 0 0.4rem;" data-i18n="s6.error-title">Gestion des erreurs (On Error)</div>
+    <div class="err-item"><span>Stop Workflow</span><span data-i18n="s6.stop">Stoppe tout le workflow à l'erreur</span></div>
+    <div class="err-item"><span>Continue</span><span data-i18n="s6.continue">Continue avec la dernière donnée valide</span></div>
+    <div class="err-item" style="margin-bottom:0;"><span>Continue (error output)</span><span data-i18n="s6.continue-err">Passe les infos d'erreur au nœud suivant</span></div>
   </div>
 
   <div class="card dual">
-    <div class="card-label">Workflow</div>
-    <div class="card-title">Best Practices</div>
+    <div class="card-label" data-i18n="s6.bp.label">Workflow</div>
+    <div class="card-title" data-i18n="s6.bp.title">Best Practices</div>
     <div class="bp-grid">
-      <div class="bp-item"><div class="ico">🏷️</div><div class="ttl">Nommer les nœuds</div><div class="dsc">Noms clairs, pas "Node 1"</div></div>
-      <div class="bp-item"><div class="ico">🧪</div><div class="ttl">Tester d'abord</div><div class="dsc">Manuel avant activation</div></div>
-      <div class="bp-item"><div class="ico">📝</div><div class="ttl">Sticky Notes</div><div class="dsc">Documenter les sections</div></div>
-      <div class="bp-item"><div class="ico">🔀</div><div class="ttl">Sous-agents</div><div class="dsc">Déléguer les tâches complexes</div></div>
+      <div class="bp-item"><div class="ico">🏷️</div><div class="ttl" data-i18n="s6.bp.1t">Nommer les nœuds</div><div class="dsc" data-i18n="s6.bp.1d">Noms clairs, pas "Node 1"</div></div>
+      <div class="bp-item"><div class="ico">🧪</div><div class="ttl" data-i18n="s6.bp.2t">Tester d'abord</div><div class="dsc" data-i18n="s6.bp.2d">Manuel avant activation</div></div>
+      <div class="bp-item"><div class="ico">📝</div><div class="ttl" data-i18n="s6.bp.3t">Sticky Notes</div><div class="dsc" data-i18n="s6.bp.3d">Documenter les sections</div></div>
+      <div class="bp-item"><div class="ico">🔀</div><div class="ttl" data-i18n="s6.bp.4t">Sous-agents</div><div class="dsc" data-i18n="s6.bp.4d">Déléguer les tâches complexes</div></div>
     </div>
   </div>
 
@@ -824,6 +677,92 @@
 
 <script>
 const nodes = {
+  // ── TRIGGER NODES ───────────────────────────────────────────────
+  'trigger-manual': {
+    name: 'Manual Trigger', cat: 'Trigger Node', color: '#F25C78',
+    iconBg: 'rgba(242,92,120,0.15)', iconColor: '#F25C78',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 3l14 9-14 9V3z"/></svg>',
+    desc: 'Déclenche le workflow manuellement en cliquant sur le bouton "Test Workflow" dans n8n. Idéal pour tester et développer un workflow sans avoir besoin d\'un déclencheur automatique.',
+    fields: [
+      { name: 'Aucun champ requis', req: false, desc: 'Ce trigger ne nécessite aucune configuration. Il se lance simplement au clic.', how: 'Cliquer sur "Test Workflow" en haut du canvas dans n8n' }
+    ],
+    tip: 'Utiliser ce trigger pendant la phase de développement. Le remplacer par un Schedule ou Webhook une fois le workflow prêt pour la production.'
+  },
+
+  'trigger-schedule': {
+    name: 'Schedule Trigger', cat: 'Trigger Node', color: '#C8F135',
+    iconBg: 'rgba(200,241,53,0.12)', iconColor: '#C8F135',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>',
+    desc: 'Déclenche le workflow automatiquement à des intervalles réguliers — toutes les X minutes, heures, jours, ou selon une expression cron personnalisée.',
+    fields: [
+      { name: 'Trigger Interval', req: true, desc: 'La fréquence d\'exécution : Minutes, Hours, Days, Weeks, Months, ou Custom (cron).', how: 'Sélectionner dans le menu déroulant selon la fréquence souhaitée' },
+      { name: 'Value', req: true, desc: 'La valeur numérique de l\'intervalle. Ex : 30 pour "toutes les 30 minutes".', how: 'Saisir un entier. Ex : 1 pour "toutes les heures", 24 pour "toutes les 24 heures"' },
+      { name: 'Cron Expression', req: false, desc: 'Expression cron pour des planifications avancées. Ex : "0 9 * * 1-5" = tous les jours de semaine à 9h.', how: 'Format : minute heure jour mois jour_semaine\nEx : 0 8 * * 1 = tous les lundis à 8h\nEx : */15 * * * * = toutes les 15 minutes\nUtiliser crontab.guru pour générer les expressions' },
+      { name: 'Timezone', req: false, desc: 'Fuseau horaire pour l\'exécution. Par défaut : UTC.', how: 'Dans "Options" → saisir le fuseau. Ex : Europe/Paris' }
+    ],
+    tip: 'Toujours vérifier le fuseau horaire si le workflow doit s\'exécuter à une heure précise locale. UTC ≠ heure de Paris.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger/'
+  },
+
+  'trigger-form': {
+    name: 'Form Trigger', cat: 'Trigger Node', color: '#6EC6F5',
+    iconBg: 'rgba(110,198,245,0.13)', iconColor: '#6EC6F5',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>',
+    desc: 'Crée automatiquement un formulaire web hébergé par n8n. Chaque soumission déclenche le workflow avec les données du formulaire.',
+    fields: [
+      { name: 'Form Title', req: true, desc: 'Le titre affiché en haut du formulaire.', how: 'Saisir le titre. Ex : "Demande de devis"' },
+      { name: 'Form Description', req: false, desc: 'Description ou instructions affichées sous le titre.', how: 'Texte libre pour guider l\'utilisateur du formulaire' },
+      { name: 'Form Fields', req: true, desc: 'Les champs du formulaire : nom, type (text, email, number, dropdown, date…), requis ou non.', how: 'Cliquer "+ Add Field" pour chaque champ\nChoisir le type adapté (email valide automatiquement le format)\nCocher "Required" pour les champs obligatoires' },
+      { name: 'Response Mode', req: true, desc: '"On Received" (réponse immédiate) ou "Using Respond to Webhook" (réponse personnalisée après traitement).', how: 'Choisir "On Received" pour un simple "Merci". Utiliser "Using Respond to Webhook" pour envoyer une confirmation personnalisée' }
+    ],
+    tip: 'L\'URL du formulaire est affichée dans le nœud une fois activé. La partager directement aux utilisateurs — pas besoin de code frontend.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/'
+  },
+
+  'trigger-chat': {
+    name: 'Chat Trigger', cat: 'Trigger Node', color: '#A78BFA',
+    iconBg: 'rgba(167,139,250,0.13)', iconColor: '#A78BFA',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    desc: 'Ouvre une interface de chat intégrée à n8n. Chaque message envoyé déclenche le workflow. Conçu pour être branché directement sur un nœud AI Agent.',
+    fields: [
+      { name: 'Mode', req: true, desc: '"Hosted Chat" (interface n8n) ou "Embedded Chat" (widget à intégrer sur un site web).', how: 'Choisir "Hosted Chat" pour tester rapidement sans site web' },
+      { name: 'Authentication', req: false, desc: 'Protéger l\'accès au chat par identifiant/mot de passe.', how: 'Activer dans "Options > Authentication" si le chat est public' },
+      { name: 'Initial Message', req: false, desc: 'Message de bienvenue affiché à l\'ouverture du chat.', how: 'Ex : "Bonjour ! Comment puis-je vous aider ?"' },
+      { name: 'Input Placeholder', req: false, desc: 'Texte indicatif dans la zone de saisie du chat.', how: 'Ex : "Posez votre question…"' }
+    ],
+    tip: 'C\'est le trigger le plus rapide pour construire un chatbot IA : Chat Trigger → AI Agent → réponse automatique.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.chattrigger/'
+  },
+
+  'trigger-webhook': {
+    name: 'Webhook Trigger', cat: 'Trigger Node', color: '#FF9F43',
+    iconBg: 'rgba(255,159,67,0.13)', iconColor: '#FF9F43',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    desc: 'Expose une URL HTTP unique. Quand un système externe envoie une requête POST/GET à cette URL, le workflow se déclenche avec les données reçues. C\'est le trigger universel pour connecter n\'importe quel service.',
+    fields: [
+      { name: 'HTTP Method', req: true, desc: 'La méthode HTTP acceptée : GET, POST, PUT, PATCH, DELETE, HEAD.', how: 'Choisir POST pour la majorité des cas (envoi de données). GET pour les requêtes sans corps.' },
+      { name: 'Path', req: true, desc: 'Le chemin URL unique du webhook. Ex : "mon-webhook" → URL = https://votre-n8n.com/webhook/mon-webhook', how: 'Saisir un nom unique et mémorable. Éviter les espaces (utiliser des tirets)' },
+      { name: 'Authentication', req: false, desc: 'Sécuriser le webhook : Basic Auth, Header Auth, JWT…', how: 'Recommandé en production ! Sinon n\'importe qui connaissant l\'URL peut déclencher le workflow' },
+      { name: 'Response Mode', req: true, desc: '"Immediately" (répond 200 OK instantanément) ou "Using Respond to Webhook" (réponse personnalisée).', how: 'Choisir "Immediately" si la réponse n\'est pas importante pour l\'appelant\nChoisir "Using Respond to Webhook" pour renvoyer des données traitées' },
+      { name: 'Response Data', req: false, desc: 'Si mode "Immediately" : quelles données renvoyer (all entries, first entry, no data…).', how: 'Sélectionner selon ce que le service appelant attend en retour' }
+    ],
+    tip: 'Utiliser l\'URL "Test Webhook" pendant le développement (active seulement quand n8n est ouvert) et l\'URL "Production Webhook" une fois déployé.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/'
+  },
+
+  'trigger-workflow': {
+    name: 'Workflow Trigger', cat: 'Trigger Node', color: '#2DD4BF',
+    iconBg: 'rgba(45,212,191,0.13)', iconColor: '#2DD4BF',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>',
+    desc: 'Permet à ce workflow d\'être appelé comme un sous-workflow depuis un autre workflow n8n via le nœud "Execute Workflow". Idéal pour modulariser et réutiliser de la logique.',
+    fields: [
+      { name: 'Aucune configuration requise', req: false, desc: 'Ce trigger se configure automatiquement. Les données reçues viennent du workflow appelant.', how: 'Dans le workflow parent : ajouter un nœud "Execute Workflow" et sélectionner ce workflow comme cible' },
+      { name: 'Input Data', req: false, desc: 'Les données que ce sous-workflow reçoit sont celles envoyées par le nœud "Execute Workflow" du workflow parent.', how: 'Dans le nœud "Execute Workflow" parent : activer "Pass Input Data" pour transmettre les items' }
+    ],
+    tip: 'Utiliser ce pattern pour créer des workflows réutilisables — par exemple un sous-workflow "Envoyer email de confirmation" appelé depuis plusieurs workflows différents.',
+    link: 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.executeworkflowtrigger/'
+  },
+
   // ── CORE NODES ──────────────────────────────────────────────────
   'edit-fields': {
     name: 'Edit Fields (Set)', cat: 'Core Node — Données', color: '#C8F135',
@@ -1455,7 +1394,237 @@ function closeModalDirect() {
   document.body.style.overflow = '';
 }
 
-// ── JS MODAL ──────────────────────────────────────────────
+// ── i18n ─────────────────────────────────────────────────────────
+const i18n = {
+  fr: {
+    'subtitle': 'Cliquez sur un nœud pour voir sa configuration détaillée',
+    's1.sep': 'Architecture &amp; Agent IA',
+    's1.arch.label': 'Architecture', 's1.arch.title': 'Structure AI Agent',
+    's1.required': '1:1 — requis',
+    's1.prompt.label': 'System Message', 's1.prompt.title': 'Construire un System Prompt',
+    's1.prompt.persona': "Rôle de l'agent", 's1.prompt.task': "Ce qu'il doit faire",
+    's1.prompt.context': 'Objectif global', 's1.prompt.format': "Format de l'output",
+    's1.prompt.ex.persona': 'Tu es un assistant commercial…',
+    's1.prompt.ex.task': 'Réponds aux demandes clients…',
+    's1.prompt.ex.context': "Pour une boutique e-commerce…",
+    's1.prompt.ex.format': 'Réponse courte, bullet points',
+    's1.pitfalls.label': 'Agents IA', 's1.pitfalls.title': '5 Pièges à éviter',
+    's1.pitfalls.1': 'System prompt vague — définir clairement le rôle',
+    's1.pitfalls.2': "Trop d'outils d'un coup → l'agent se perd",
+    's1.pitfalls.3': 'Négliger la mémoire (contextuelle vs persistante)',
+    's1.pitfalls.4': 'Ignorer les limites LLM : hallucinations, contexte',
+    's1.pitfalls.5': 'Déployer sans tester les cas limites et erreurs',
+    's2.sep': 'Nœuds Déclencheurs', 's2.label': 'Triggers',
+    's2.title': 'Trigger Nodes — Départ du workflow',
+    's2.manual': "Exécution manuelle par l'utilisateur",
+    's2.schedule': 'Exécute à intervalles définis (cron)',
+    's2.form': 'Données soumises via un formulaire',
+    's2.chat': 'Déclenché par message (Telegram, WhatsApp…)',
+    's2.webhook': "Requête HTTP entrante d'un système externe",
+    's2.wftrigger': 'Appelé depuis un autre workflow',
+    's3.sep': 'Core Nodes',
+    's3.data.label': 'Traitement de données', 's3.data.title': 'Core Nodes — Données',
+    's3.edit-fields': 'Créer / modifier des champs (Set)',
+    's3.filter': 'Filtrer les items selon des conditions',
+    's3.merge': 'Combiner deux flux de données',
+    's3.aggregate': 'Regrouper et résumer des données',
+    's3.http': "Appeler n'importe quelle API externe",
+    's3.code': 'JavaScript personnalisé',
+    's3.logic.label': 'Logique &amp; Contrôle', 's3.logic.title': 'Core Nodes — Logique',
+    's3.if': 'Bifurcation conditionnelle',
+    's3.loop': 'Itérer sur des items',
+    's3.split': 'Éclater un tableau en items',
+    's3.wait': 'Mettre le workflow en pause',
+    's3.remove-dup': 'Supprimer les doublons',
+    's3.stop-error': 'Stopper / générer une erreur',
+    's3.io.label': 'Fichiers &amp; I/O', 's3.io.title': 'Core Nodes — I/O',
+    's3.extract-file': "Extraire données d'un fichier",
+    's3.convert-file': 'Convertir données en fichier',
+    's3.sort': 'Trier les données par critère',
+    's3.summarize': 'Résumer, compter, calculer',
+    's3.limit': "Limiter le nombre d'items",
+    's3.crypto': 'Chiffrer, hacher, signer',
+    's4.sep': 'Nœuds IA — LangChain',
+    's4.label': 'Intelligence Artificielle',
+    's4.title': 'AI Nodes — Agents, Chaînes &amp; Mémoire',
+    's4.ai-agent': 'Agent autonome avec outils',
+    's4.basic-llm': 'Appel simple à un LLM',
+    's4.sumchain': 'Résumer des documents longs',
+    's4.info-extractor': 'Extraire infos structurées',
+    's4.text-classifier': 'Classer un texte en catégories',
+    's4.vector-store': 'Stocker / requêter des embeddings',
+    's4.guardrails': 'Sécuriser les sorties du LLM',
+    's4.chat-memory': 'Gérer la mémoire de conversation',
+    's4.doc-loader': 'Charger des docs (PDF, CSV…)',
+    's5.sep': 'Intégrations Populaires',
+    's5.gsuite.label': 'Google &amp; Productivité', 's5.gsuite.title': 'Intégrations — G Suite',
+    's5.gsheets': 'Lire / écrire dans des feuilles',
+    's5.gmail': 'Envoyer / recevoir des emails',
+    's5.gcal': 'Créer / lire des événements',
+    's5.gdrive': 'Gérer fichiers et dossiers',
+    's5.msg.label': 'Communication', 's5.msg.title': 'Intégrations — Messaging',
+    's5.telegram': 'Envoyer / recevoir messages bot',
+    's5.whatsapp': 'Messaging WhatsApp Business',
+    's5.slack': 'Messages dans des canaux',
+    's5.discord': 'Messages et webhooks Discord',
+    's5.biz.label': 'Outils &amp; Bases de données', 's5.biz.title': 'Intégrations — Business',
+    's5.notion': 'Pages et bases de données',
+    's5.github': 'Issues, repos, PRs',
+    's5.airtable': 'Base de données no-code',
+    's5.stripe': 'Paiements et abonnements',
+    's5.mysql': 'Requêtes SQL sur BDD',
+    's6.sep': 'Expressions · Configuration · Best Practices',
+    's6.expr.label': 'Données dynamiques', 's6.expr.title': 'Expressions n8n',
+    's6.expr.basic': 'basic', 's6.expr.node-ref': 'node reference',
+    's6.expr.date': 'date', 's6.expr.condition': 'condition',
+    's6.expr.ternary': 'ternary', 's6.expr.methods': 'méthodes',
+    's6.expr.types': 'Types : String · Number · Boolean · Array · Object',
+    's6.jsbtn': 'JavaScript Bases — comprendre le code n8n',
+    's6.settings.label': 'Configuration', 's6.settings.title': 'Node Settings &amp; Erreurs',
+    's6.always-output': 'Retourne un item vide ⚠️ risque boucle IF',
+    's6.exec-once': 'Traite seulement le 1er item, ignore les suivants',
+    's6.retry': "Réessaie en cas d'échec — configurer Max Tries et Wait (ms)",
+    's6.timeout': "Durée max d'exécution en secondes",
+    's6.notes': 'Mémo affiché dans le flow',
+    's6.error-title': 'Gestion des erreurs (On Error)',
+    's6.stop': "Stoppe tout le workflow à l'erreur",
+    's6.continue': 'Continue avec la dernière donnée valide',
+    's6.continue-err': "Passe les infos d'erreur au nœud suivant",
+    's6.bp.label': 'Workflow', 's6.bp.title': 'Best Practices',
+    's6.bp.1t': 'Nommer les nœuds', 's6.bp.1d': 'Noms clairs, pas "Node 1"',
+    's6.bp.2t': "Tester d'abord", 's6.bp.2d': 'Manuel avant activation',
+    's6.bp.3t': 'Sticky Notes', 's6.bp.3d': 'Documenter les sections',
+    's6.bp.4t': 'Sous-agents', 's6.bp.4d': 'Déléguer les tâches complexes',
+  },
+  en: {
+    'subtitle': 'Click on any node to see its detailed configuration',
+    's1.sep': 'Architecture &amp; AI Agent',
+    's1.arch.label': 'Architecture', 's1.arch.title': 'AI Agent Structure',
+    's1.required': '1:1 — required',
+    's1.prompt.label': 'System Message', 's1.prompt.title': 'Build a System Prompt',
+    's1.prompt.persona': "Agent's role", 's1.prompt.task': 'What it must do',
+    's1.prompt.context': 'Global objective', 's1.prompt.format': 'Output format',
+    's1.prompt.ex.persona': 'You are a sales assistant…',
+    's1.prompt.ex.task': 'Answer customer requests…',
+    's1.prompt.ex.context': 'For an e-commerce store…',
+    's1.prompt.ex.format': 'Short reply, bullet points',
+    's1.pitfalls.label': 'AI Agents', 's1.pitfalls.title': '5 Pitfalls to Avoid',
+    's1.pitfalls.1': 'Vague system prompt — define the role clearly',
+    's1.pitfalls.2': 'Too many tools at once → the agent gets confused',
+    's1.pitfalls.3': 'Neglecting memory (contextual vs persistent)',
+    's1.pitfalls.4': 'Ignoring LLM limits: hallucinations, context window',
+    's1.pitfalls.5': 'Deploying without testing edge cases and errors',
+    's2.sep': 'Trigger Nodes', 's2.label': 'Triggers',
+    's2.title': 'Trigger Nodes — Workflow Entry Point',
+    's2.manual': 'Manual execution by the user',
+    's2.schedule': 'Runs at defined intervals (cron)',
+    's2.form': 'Data submitted via a form',
+    's2.chat': 'Triggered by a message (Telegram, WhatsApp…)',
+    's2.webhook': 'Incoming HTTP request from an external system',
+    's2.wftrigger': 'Called from another workflow',
+    's3.sep': 'Core Nodes',
+    's3.data.label': 'Data Processing', 's3.data.title': 'Core Nodes — Data',
+    's3.edit-fields': 'Create / modify fields (Set)',
+    's3.filter': 'Filter items by conditions',
+    's3.merge': 'Combine two data streams',
+    's3.aggregate': 'Group and summarize data',
+    's3.http': 'Call any external API',
+    's3.code': 'Custom JavaScript',
+    's3.logic.label': 'Logic &amp; Control', 's3.logic.title': 'Core Nodes — Logic',
+    's3.if': 'Conditional branch (true / false)',
+    's3.loop': 'Iterate over items',
+    's3.split': 'Split an array into individual items',
+    's3.wait': 'Pause the workflow',
+    's3.remove-dup': 'Remove duplicate items',
+    's3.stop-error': 'Stop workflow / throw an error',
+    's3.io.label': 'Files &amp; I/O', 's3.io.title': 'Core Nodes — I/O',
+    's3.extract-file': 'Extract data from a file',
+    's3.convert-file': 'Convert data to a file',
+    's3.sort': 'Sort data by a field',
+    's3.summarize': 'Summarize, count, calculate',
+    's3.limit': 'Limit the number of items',
+    's3.crypto': 'Encrypt, hash, sign data',
+    's4.sep': 'AI Nodes — LangChain',
+    's4.label': 'Artificial Intelligence',
+    's4.title': 'AI Nodes — Agents, Chains &amp; Memory',
+    's4.ai-agent': 'Autonomous agent with tools',
+    's4.basic-llm': 'Simple LLM call',
+    's4.sumchain': 'Summarize long documents',
+    's4.info-extractor': 'Extract structured data',
+    's4.text-classifier': 'Classify text into categories',
+    's4.vector-store': 'Store / query embeddings',
+    's4.guardrails': 'Secure LLM outputs',
+    's4.chat-memory': 'Manage conversation memory',
+    's4.doc-loader': 'Load docs (PDF, CSV…)',
+    's5.sep': 'Popular Integrations',
+    's5.gsuite.label': 'Google &amp; Productivity', 's5.gsuite.title': 'Integrations — G Suite',
+    's5.gsheets': 'Read / write spreadsheets',
+    's5.gmail': 'Send / receive emails',
+    's5.gcal': 'Create / read events',
+    's5.gdrive': 'Manage files and folders',
+    's5.msg.label': 'Communication', 's5.msg.title': 'Integrations — Messaging',
+    's5.telegram': 'Send / receive bot messages',
+    's5.whatsapp': 'WhatsApp Business API messaging',
+    's5.slack': 'Messages in channels',
+    's5.discord': 'Discord messages and webhooks',
+    's5.biz.label': 'Tools &amp; Databases', 's5.biz.title': 'Integrations — Business',
+    's5.notion': 'Pages and databases',
+    's5.github': 'Issues, repos, PRs',
+    's5.airtable': 'No-code database',
+    's5.stripe': 'Payments and subscriptions',
+    's5.mysql': 'SQL queries on databases',
+    's6.sep': 'Expressions · Configuration · Best Practices',
+    's6.expr.label': 'Dynamic data', 's6.expr.title': 'n8n Expressions',
+    's6.expr.basic': 'basic', 's6.expr.node-ref': 'node reference',
+    's6.expr.date': 'date', 's6.expr.condition': 'condition',
+    's6.expr.ternary': 'ternary', 's6.expr.methods': 'methods',
+    's6.expr.types': 'Types: String · Number · Boolean · Array · Object',
+    's6.jsbtn': 'JavaScript Basics — understand n8n code',
+    's6.settings.label': 'Configuration', 's6.settings.title': 'Node Settings &amp; Errors',
+    's6.always-output': 'Returns an empty item ⚠️ IF loop risk',
+    's6.exec-once': 'Processes only the first item, ignores the rest',
+    's6.retry': 'Retries on failure — configure Max Tries and Wait (ms)',
+    's6.timeout': 'Max execution duration in seconds',
+    's6.notes': 'Memo displayed in the flow',
+    's6.error-title': 'Error handling (On Error)',
+    's6.stop': 'Stops the entire workflow on error',
+    's6.continue': 'Continues with last valid data',
+    's6.continue-err': 'Passes error info to the next node',
+    's6.bp.label': 'Workflow', 's6.bp.title': 'Best Practices',
+    's6.bp.1t': 'Name your nodes', 's6.bp.1d': 'Clear names, not "Node 1"',
+    's6.bp.2t': 'Test first', 's6.bp.2d': 'Manual run before activating',
+    's6.bp.3t': 'Sticky Notes', 's6.bp.3d': 'Document workflow sections',
+    's6.bp.4t': 'Sub-agents', 's6.bp.4d': 'Delegate complex tasks',
+  }
+};
+
+let currentLang = 'fr';
+
+function setLang(lang) {
+  currentLang = lang;
+  // Update buttons
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === lang.toUpperCase());
+  });
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[lang][key] !== undefined) {
+      el.innerHTML = i18n[lang][key];
+    }
+  });
+  // Update JS modal subtitle
+  const jsSub = document.querySelector('.modal-node-cat');
+  if (jsSub && document.getElementById('js-modal').classList.contains('active')) {
+    jsSub.textContent = lang === 'fr'
+      ? 'Lire et comprendre du code JS sans être développeur'
+      : 'Read and understand JS code without being a developer';
+  }
+}
+
+function getLang() { return currentLang; }
+
+
 function openJSModal() {
   document.getElementById('js-modal').classList.add('active');
   document.body.style.overflow = 'hidden';
@@ -1885,16 +2054,20 @@ Array.<span class="fn">isArray</span>([<span class="num">1</span>,<span class="n
         </div>
 
         <div class="js-concept">
-          <div class="js-concept-title"><span class="dot"></span>🔹 $node — données d'un nœud précédent</div>
+          <div class="js-concept-title"><span class="dot"></span>🔹 $('Node Name') — données d'un nœud précédent</div>
+          <div class="js-concept-sub">Syntaxe actuelle pour référencer un nœud précis par son nom. L'ancienne syntaxe <code style="color:#F25C78">$node["nom"].json</code> est obsolète.</div>
           <div class="js-code-block">
-<span class="cm">// Accéder au résultat d'un nœud précis par son nom :</span>
-<span class="n8n">$node</span>[<span class="str">"Nom du nœud"</span>].<span class="fn">json</span>.<span class="fn">email</span>
-<span class="n8n">$node</span>[<span class="str">"HTTP Request"</span>].<span class="fn">json</span>.<span class="fn">data</span>
+<span class="cm">// Syntaxe actuelle ✅</span>
+$(<span class="str">'HTTP Request'</span>).<span class="fn">item</span>.<span class="fn">json</span>.<span class="fn">email</span>
+$(<span class="str">'Get Users'</span>).<span class="fn">item</span>.<span class="fn">json</span>.<span class="fn">data</span>
 
 <span class="cm">// Dans une expression :</span>
-<span class="cm">// {{ $node["Mon nœud"].json["champ"] }}</span>
+<span class="cm">// {{ $('Mon nœud').item.json.champ }}</span>
+
+<span class="cm">// Ancienne syntaxe ❌ (obsolète, à éviter)</span>
+<span class="cm">// $node["Mon nœud"].json["champ"]</span>
           </div>
-          <div class="js-arrow"><span class="arrow">→</span> Utile quand on veut combiner des données de deux nœuds différents sans Merge.</div>
+          <div class="js-arrow"><span class="arrow">→</span> Utile quand on veut combiner des données de deux nœuds différents sans Merge. Le nom doit correspondre exactement au nom du nœud dans le canvas.</div>
         </div>
 
         <div class="js-concept">

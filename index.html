@@ -402,7 +402,28 @@
   .diff-table .th-js  { color: var(--yellow); }
   .diff-table .th-json { color: var(--orange); }
 
-  /* ── LANG TOGGLE ── */
+  /* ── DECODER ── */
+  .decoder-example {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.28rem 0.65rem;
+    font-family: 'Space Mono', monospace; font-size: 0.65rem;
+    color: var(--lime); cursor: pointer; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .decoder-example:hover { background: rgba(200,241,53,0.1); border-color: var(--lime); }
+
+  .decoder-token {
+    display: grid; grid-template-columns: 200px 1fr;
+    gap: 0.6rem; padding: 0.5rem 0.7rem;
+    background: var(--card2); border-radius: 7px;
+    align-items: start;
+  }
+  .decoder-token-code {
+    font-family: 'Space Mono', monospace; font-size: 0.72rem;
+    padding: 0.2rem 0.5rem; border-radius: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .decoder-token-desc { font-size: 0.75rem; color: #ccc; line-height: 1.5; }
   .lang-toggle {
     position: fixed; top: 1.2rem; right: 1.4rem; z-index: 500;
     display: flex; background: var(--card2); border: 1px solid var(--border);
@@ -641,6 +662,10 @@
     <button class="js-btn" onclick="openJSModal()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
       <span data-i18n="s6.jsbtn">JavaScript Bases — comprendre le code n8n</span>
+    </button>
+    <button class="js-btn" style="border-color:rgba(200,241,53,0.3);color:var(--lime);background:rgba(200,241,53,0.07);margin-top:0.4rem;" onclick="openDecoderModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+      <span data-i18n="s6.decoderbtn">🔍 Décodeur d'expressions</span>
     </button>
   </div>
 
@@ -1394,7 +1419,666 @@ function closeModalDirect() {
   document.body.style.overflow = '';
 }
 
-// ── i18n ─────────────────────────────────────────────────────────
+// ── DECODER ──────────────────────────────────────────────────────
+function tryExample(el) {
+  const input = document.getElementById('decoder-input');
+  input.value = el.textContent;
+  // Auto-resize textarea
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+  decodeExpr(el.textContent);
+}
+
+function decodeExpr(raw) {
+  const stripped = raw.trim().replace(/^\{\{|\}\}$/g, '').trim();
+  const resultEl   = document.getElementById('decoder-result');
+  const emptyEl    = document.getElementById('decoder-empty');
+  const sentenceEl = document.getElementById('decoder-sentence');
+  const tokensEl   = document.getElementById('decoder-tokens');
+  const tipEl      = document.getElementById('decoder-tip');
+  const badgeEl    = document.getElementById('decoder-mode-badge');
+  const labelEl    = document.getElementById('decoder-mode-label');
+  const titleEl    = document.getElementById('decoder-breakdown-title');
+
+  if (!stripped) {
+    resultEl.style.display = 'none';
+    emptyEl.style.display  = 'block';
+    badgeEl.style.display  = 'none';
+    return;
+  }
+
+  resultEl.style.display = 'block';
+  emptyEl.style.display  = 'none';
+  badgeEl.style.display  = 'block';
+
+  // ── Option C : détecter mode ──
+  const lines = stripped.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  const isMultiline = lines.length > 1;
+
+  if (isMultiline) {
+    // MODE BLOC
+    labelEl.textContent = '📄 Mode bloc — explication ligne par ligne';
+    labelEl.style.background = 'rgba(167,139,250,0.15)';
+    labelEl.style.color = '#A78BFA';
+    titleEl.textContent = 'Explication ligne par ligne';
+
+    const blockResult = decodeBlock(lines);
+    sentenceEl.innerHTML = '💬 ' + blockResult.summary;
+    tokensEl.innerHTML   = blockResult.lineCards;
+
+    const tip = blockResult.tip;
+    if (tip) { tipEl.textContent = tip; tipEl.style.display = 'block'; }
+    else { tipEl.style.display = 'none'; }
+
+  } else {
+    // MODE EXPRESSION
+    labelEl.textContent = '⚡ Mode expression — décomposition token par token';
+    labelEl.style.background = 'rgba(200,241,53,0.1)';
+    labelEl.style.color = '#C8F135';
+    titleEl.textContent = 'Décomposition token par token';
+
+    const tokens   = parseExpr(stripped);
+    const sentence = buildSentence(tokens, stripped);
+    sentenceEl.innerHTML = '💬 ' + sentence;
+    tokensEl.innerHTML   = tokens.map(t => tokenHTML(t)).join('');
+
+    const tip = getTip(tokens);
+    if (tip) { tipEl.textContent = tip; tipEl.style.display = 'block'; }
+    else { tipEl.style.display = 'none'; }
+  }
+}
+
+function tokenHTML(t) {
+  const colors = {
+    node:   { bg: 'rgba(167,139,250,0.18)', color: '#A78BFA' },
+    dollar: { bg: 'rgba(200,241,53,0.12)',  color: '#C8F135' },
+    key:    { bg: 'rgba(110,198,245,0.13)', color: '#6EC6F5' },
+    method: { bg: 'rgba(255,159,67,0.15)',  color: '#FF9F43' },
+    value:  { bg: 'rgba(242,92,120,0.13)',  color: '#F25C78' },
+    op:     { bg: 'rgba(255,209,102,0.13)', color: '#FFD166' },
+  };
+  const c = colors[t.type] || colors.key;
+  return `<div class="decoder-token">
+    <span class="decoder-token-code" style="background:${c.bg};color:${c.color}">${escHTML(t.code)}</span>
+    <span class="decoder-token-desc">${t.desc}</span>
+  </div>`;
+}
+
+function escHTML(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Block decoder ─────────────────────────────────────────────────
+
+const LINE_PATTERNS = [
+  {
+    id: 'const_input_all',
+    re: /^(const|let)\s+(\w+)\s*=\s*\$input\.all\(\)/,
+    explain: (m) => `Récupère <strong>tous les items entrants</strong> et les stocke dans la variable <strong style="color:#6EC6F5">${m[2]}</strong>`,
+    color: '#C8F135', tag: 'collect'
+  },
+  {
+    id: 'const_input_first',
+    re: /^(const|let)\s+(\w+)\s*=\s*\$input\.first\(\)/,
+    explain: (m) => `Récupère le <strong>premier item entrant</strong> et le stocke dans <strong style="color:#6EC6F5">${m[2]}</strong>`,
+    color: '#C8F135', tag: 'collect'
+  },
+  {
+    id: 'const_json',
+    re: /^(const|let)\s+(\w+)\s*=\s*(\$json[\w.\[\]"']*)/,
+    explain: (m) => `Stocke la valeur de <strong style="color:#C8F135">${escHTML(m[3])}</strong> dans la variable <strong style="color:#6EC6F5">${m[2]}</strong>`,
+    color: '#6EC6F5', tag: 'variable'
+  },
+  {
+    id: 'const_node',
+    re: /^(const|let)\s+(\w+)\s*=\s*\$\(['"](.+?)['"]\)/,
+    explain: (m) => `Stocke les données du nœud <strong style="color:#A78BFA">"${escHTML(m[3])}"</strong> dans <strong style="color:#6EC6F5">${m[2]}</strong>`,
+    color: '#A78BFA', tag: 'variable'
+  },
+  {
+    id: 'const_concat',
+    re: /^(const|let)\s+(\w+)\s*=\s*(.+\+.+)/,
+    explain: (m) => `Construit une chaîne de texte en <strong>concaténant</strong> plusieurs valeurs → stockée dans <strong style="color:#6EC6F5">${m[2]}</strong>`,
+    color: '#FFD166', tag: 'string'
+  },
+  {
+    id: 'const_generic',
+    re: /^(const|let|var)\s+(\w+)\s*=\s*(.+)/,
+    explain: (m) => `Déclare la variable <strong style="color:#6EC6F5">${m[2]}</strong> et lui assigne : <code style="color:#FF9F43">${escHTML(m[3].slice(0,60))}${m[3].length > 60 ? '…' : ''}</code>`,
+    color: '#6EC6F5', tag: 'variable'
+  },
+  {
+    id: 'map',
+    re: /\.map\s*\(\s*\(?\s*(\w+)\s*\)?\s*=>/,
+    explain: (m) => `<strong>.map()</strong> — transforme chaque item (appelé <strong style="color:#6EC6F5">${m[1]}</strong>) un par un et retourne un nouveau tableau`,
+    color: '#FF9F43', tag: 'transform'
+  },
+  {
+    id: 'filter',
+    re: /\.filter\s*\(\s*\(?\s*(\w+)\s*\)?\s*=>/,
+    explain: (m) => `<strong>.filter()</strong> — garde uniquement les items (appelés <strong style="color:#6EC6F5">${m[1]}</strong>) qui satisfont la condition`,
+    color: '#FF9F43', tag: 'filter'
+  },
+  {
+    id: 'foreach',
+    re: /\.forEach\s*\(\s*\(?\s*(\w+)\s*\)?\s*=>/,
+    explain: (m) => `<strong>.forEach()</strong> — parcourt chaque item (appelé <strong style="color:#6EC6F5">${m[1]}</strong>) sans créer de nouveau tableau`,
+    color: '#FF9F43', tag: 'loop'
+  },
+  {
+    id: 'spread',
+    re: /\.\.\.\s*(\w+)\.json/,
+    explain: (m) => `<strong>...${m[1]}.json</strong> — spread operator : <strong>copie tous les champs existants</strong> de l'item (pour ne pas les perdre)`,
+    color: '#2DD4BF', tag: 'spread'
+  },
+  {
+    id: 'return_array',
+    re: /^return\s*\[/,
+    explain: () => `<strong>return [...]</strong> — renvoie le tableau d'items au nœud suivant (obligatoire pour que les données passent)`,
+    color: '#F25C78', tag: 'return'
+  },
+  {
+    id: 'if_condition',
+    re: /^if\s*\((.+)\)\s*\{?$/,
+    explain: (m) => `<strong>if</strong> — vérifie la condition : <code style="color:#FFD166">${escHTML(m[1])}</code> → exécute le bloc si vrai`,
+    color: '#FFD166', tag: 'condition'
+  },
+  {
+    id: 'else',
+    re: /^}\s*else\s*\{?$|^else\s*\{?$/,
+    explain: () => `<strong>else</strong> — bloc exécuté si la condition <code>if</code> était fausse`,
+    color: '#FFD166', tag: 'condition'
+  },
+  {
+    id: 'json_field',
+    re: /(\w+)\s*:\s*(\$[^\s,}]+)/,
+    explain: (m) => `Champ <strong style="color:#6EC6F5">"${m[1]}"</strong> — valeur dynamique : <code style="color:#C8F135">${escHTML(m[2])}</code>`,
+    color: '#6EC6F5', tag: 'field'
+  },
+  {
+    id: 'json_static',
+    re: /(\w+)\s*:\s*(['"`].+['"`]|true|false|\d+)/,
+    explain: (m) => `Champ <strong style="color:#6EC6F5">"${m[1]}"</strong> — valeur fixe : <code style="color:#FF9F43">${escHTML(m[2])}</code>`,
+    color: '#6EC6F5', tag: 'field'
+  },
+  {
+    id: 'closing_brace',
+    re: /^[}\])+;,]+$/,
+    explain: () => `Fermeture de bloc / fin d'instruction`,
+    color: '#555', tag: 'syntax'
+  }
+];
+
+const TAG_LABELS = {
+  collect:   { label: 'Collecte', bg: 'rgba(200,241,53,0.15)',  color: '#C8F135' },
+  variable:  { label: 'Variable', bg: 'rgba(110,198,245,0.13)', color: '#6EC6F5' },
+  transform: { label: 'Transformation', bg: 'rgba(255,159,67,0.15)', color: '#FF9F43' },
+  filter:    { label: 'Filtrage',  bg: 'rgba(255,159,67,0.15)', color: '#FF9F43' },
+  loop:      { label: 'Boucle',   bg: 'rgba(255,159,67,0.15)', color: '#FF9F43' },
+  spread:    { label: 'Copie',    bg: 'rgba(45,212,191,0.13)',  color: '#2DD4BF' },
+  return:    { label: 'Sortie',   bg: 'rgba(242,92,120,0.13)',  color: '#F25C78' },
+  condition: { label: 'Condition',bg: 'rgba(255,209,102,0.13)', color: '#FFD166' },
+  string:    { label: 'Texte',    bg: 'rgba(255,209,102,0.13)', color: '#FFD166' },
+  field:     { label: 'Champ',    bg: 'rgba(110,198,245,0.13)', color: '#6EC6F5' },
+  syntax:    { label: 'Syntaxe',  bg: 'rgba(136,136,136,0.1)',  color: '#666' },
+};
+
+function decodeBlock(lines) {
+  const lineCards = [];
+  const tags = new Set();
+
+  lines.forEach((line, i) => {
+    if (!line || line === '{' || line === '}' || line === '});' || line === '}));') {
+      if (line === '{') return; // skip pure open brace lines
+    }
+
+    let matched = null;
+    for (const pat of LINE_PATTERNS) {
+      const m = line.match(pat.re);
+      if (m) { matched = { pat, m }; break; }
+    }
+
+    const lineNum = i + 1;
+    const tag = matched ? TAG_LABELS[matched.pat.tag] : null;
+    const tagHTML = tag
+      ? `<span style="font-size:0.55rem;font-family:'Space Mono',monospace;text-transform:uppercase;
+           letter-spacing:1px;padding:0.1rem 0.45rem;border-radius:10px;
+           background:${tag.bg};color:${tag.color};flex-shrink:0;">${tag.label}</span>`
+      : '';
+
+    if (matched) tags.add(matched.pat.tag);
+
+    const explanation = matched
+      ? matched.pat.explain(matched.m)
+      : `<span style="color:var(--muted)">Ligne de structure (accolade, parenthèse, fin de bloc)</span>`;
+
+    lineCards.push(`
+      <div style="background:var(--card2);border-radius:8px;padding:0.6rem 0.8rem;
+                  border-left:3px solid ${matched ? matched.pat.color : 'var(--border)'};">
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.35rem;">
+          <span style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);
+                       flex-shrink:0;width:18px;text-align:right;">${lineNum}</span>
+          <code style="font-family:'Space Mono',monospace;font-size:0.68rem;
+                       color:${matched ? matched.pat.color : '#555'};
+                       background:#0a0a10;padding:0.15rem 0.5rem;border-radius:4px;
+                       flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHTML(line)}</code>
+          ${tagHTML}
+        </div>
+        <div style="font-size:0.74rem;color:#ccc;line-height:1.5;padding-left:24px;">${explanation}</div>
+      </div>
+    `);
+  });
+
+  // Résumé global
+  const tagList = [...tags];
+  const hasMap     = tagList.includes('transform');
+  const hasFilter  = tagList.includes('filter');
+  const hasReturn  = tagList.includes('return');
+  const hasCollect = tagList.includes('collect');
+  const hasCond    = tagList.includes('condition');
+
+  let summary = 'Bloc de code JavaScript — ';
+  const parts = [];
+  if (hasCollect) parts.push('collecte les items entrants');
+  if (hasFilter)  parts.push('filtre selon une condition');
+  if (hasMap)     parts.push('transforme chaque item');
+  if (hasCond)    parts.push('applique une logique conditionnelle');
+  if (hasReturn)  parts.push('retourne le résultat au nœud suivant');
+  summary += parts.length ? parts.join(' → ') : 'logique de traitement personnalisée';
+
+  // Tip
+  let tip = null;
+  if (hasMap && lines.some(l => l.includes('...') && l.includes('.json')))
+    tip = 'Le spread operator ...item.json copie tous les champs existants. Sans lui, vous perdriez toutes les données d\'origine.';
+  else if (hasFilter)
+    tip = '.filter() retourne un tableau vide si aucun item ne correspond — pense à tester ce cas dans ton workflow.';
+  else if (hasMap)
+    tip = '.map() retourne toujours un tableau de la même taille que l\'entrée. Pour réduire les items, utilise .filter() d\'abord.';
+  else if (hasCond && hasReturn)
+    tip = 'Quand tu utilises if/else avec return, assure-toi que chaque branche retourne bien un tableau — sinon n8n peut lever une erreur.';
+
+  return { summary, lineCards: lineCards.join(''), tip };
+}
+
+// ── Helpers pour les structures de code ──────────────────
+
+function parseReturnStructure(expr, tokens) {
+  const hasReturn = expr.trim().startsWith('return');
+
+  // Extraire les champs de niveau json:{...}
+  // On cherche les clés directes dans json:{...}
+  const jsonBodyMatch = expr.match(/json\s*:\s*\{([^}]*(?:\{[^}]*\}[^}]*)*)\}/);
+  const fields = [];
+  if (jsonBodyMatch) {
+    // Extraire chaque clé : valeur
+    const body = jsonBodyMatch[1];
+    const fieldRe = /(\w+)\s*:\s*([^,}]+(?:\{[^}]*\})?)/g;
+    let m;
+    while ((m = fieldRe.exec(body)) !== null) {
+      const key = m[1].trim();
+      const val = m[2].trim();
+      // Détecter les types de valeur
+      let valDesc = '';
+      if (val === '{...}' || val.startsWith('{')) valDesc = `objet imbriqué`;
+      else if (val.startsWith("'") || val.startsWith('"')) valDesc = `chaîne de texte : ${escHTML(val)}`;
+      else if (val.startsWith('$')) valDesc = `expression n8n dynamique`;
+      else if (!isNaN(val)) valDesc = `nombre : ${val}`;
+      else if (val === 'true' || val === 'false') valDesc = `booléen : ${val}`;
+      else valDesc = `valeur : ${escHTML(val)}`;
+      fields.push({ key, val, valDesc });
+    }
+  }
+
+  if (hasReturn) {
+    tokens.push({ type:'op', code: 'return', desc: `Mot-clé obligatoire dans le nœud Code — envoie les données au nœud suivant` });
+  }
+  tokens.push({ type:'key', code: '[', desc: `Tableau — n8n attend toujours un tableau en sortie, même pour un seul item` });
+  tokens.push({ type:'key', code: '{', desc: `Début d'un item n8n (un objet par ligne de données)` });
+  tokens.push({ type:'dollar', code: 'json:', desc: `Clé obligatoire — toutes vos données doivent être dans <code style="color:#C8F135">json: { ... }</code>` });
+
+  if (fields.length > 0) {
+    fields.forEach(f => {
+      tokens.push({
+        type: f.val.startsWith('$') ? 'dollar' : 'value',
+        code: `${f.key}: ${f.val.length > 30 ? f.val.slice(0,28)+'…' : f.val}`,
+        desc: `Champ <strong style="color:#6EC6F5">"${escHTML(f.key)}"</strong> → ${f.valDesc}`
+      });
+    });
+  }
+
+  tokens.push({ type:'key', code: '}]', desc: `Fermeture de l'item et du tableau` });
+
+  return tokens;
+}
+
+function parseAssignment(match, tokens) {
+  const [, keyword, varName, value] = match;
+  const kwDescs = { const: 'valeur constante (ne change pas)', let: 'valeur variable (peut changer)', var: 'valeur variable (ancienne syntaxe — préférer let)' };
+  tokens.push({ type:'op',    code: keyword,  desc: `Déclaration de variable — ${kwDescs[keyword]}` });
+  tokens.push({ type:'key',   code: varName,  desc: `Nom de la variable : <strong style="color:#6EC6F5">${escHTML(varName)}</strong>` });
+  tokens.push({ type:'op',    code: '=',      desc: `Opérateur d'assignation — attribue la valeur à droite à la variable` });
+
+  const val = value.trim();
+  if (val.startsWith('$')) {
+    // C'est une expression n8n — parser récursivement
+    const subTokens = parseExpr(val);
+    subTokens.forEach(t => tokens.push(t));
+  } else if (val.startsWith('[')) {
+    tokens.push({ type:'value', code: val.length > 40 ? val.slice(0,38)+'…' : val, desc: `Tableau de valeurs assigné à <strong style="color:#6EC6F5">${escHTML(varName)}</strong>` });
+  } else if (val.startsWith('{')) {
+    tokens.push({ type:'value', code: val.length > 40 ? val.slice(0,38)+'…' : val, desc: `Objet assigné à <strong style="color:#6EC6F5">${escHTML(varName)}</strong>` });
+  } else {
+    tokens.push({ type:'value', code: val.length > 40 ? val.slice(0,38)+'…' : val, desc: `Valeur assignée à <strong style="color:#6EC6F5">${escHTML(varName)}</strong>` });
+  }
+  return tokens;
+}
+
+function parseExpr(expr) {
+  const tokens = [];
+
+  // ── Structure return n8n [{json:{...}}] ──
+  const returnMatch = expr.match(/^(?:return\s+)?\[\s*\{/);
+  if (returnMatch) {
+    return parseReturnStructure(expr, tokens);
+  }
+
+  // ── const/let/var assignment ──
+  const assignMatch = expr.match(/^(const|let|var)\s+(\w+)\s*=\s*(.+)$/s);
+  if (assignMatch) {
+    return parseAssignment(assignMatch, tokens);
+  }
+
+  // ── Ternaire ──
+  // a > b ? x : y  (doit être détecté avant le reste)
+  const ternM = expr.match(/^(.+?)\s*\?\s*(.+?)\s*:\s*(.+)$/);
+  if (ternM && !expr.startsWith('$(') && !expr.startsWith('$json') && !expr.startsWith('$input') && !expr.startsWith('$now') && !expr.startsWith('$execution')) {
+    const [, cond, ifTrue, ifFalse] = ternM;
+    tokens.push({ type:'op',    code: cond.trim(),   desc: `Condition à évaluer` });
+    tokens.push({ type:'op',    code: '?',            desc: `Si la condition est vraie → retourner la valeur suivante` });
+    tokens.push({ type:'value', code: ifTrue.trim(),  desc: `Valeur retournée si VRAI` });
+    tokens.push({ type:'op',    code: ':',            desc: `Sinon →` });
+    tokens.push({ type:'value', code: ifFalse.trim(), desc: `Valeur retournée si FAUX` });
+    return tokens;
+  }
+
+  let rest = expr;
+
+  // ── $('Node Name') ──
+  const nodeM = rest.match(/^\$\(\s*['"](.+?)['"]\s*\)/);
+  if (nodeM) {
+    tokens.push({ type:'node', code: `$('${nodeM[1]}')`, desc: `Référence le nœud nommé <strong style="color:#A78BFA">"${nodeM[1]}"</strong> dans le workflow` });
+    rest = rest.slice(nodeM[0].length);
+  }
+
+  // ── $json ──
+  else if (rest.startsWith('$json')) {
+    tokens.push({ type:'dollar', code: '$json', desc: `Données JSON de l'item en cours de traitement (nœud actuel)` });
+    rest = rest.slice(5);
+  }
+
+  // ── $input ──
+  else if (rest.startsWith('$input')) {
+    tokens.push({ type:'dollar', code: '$input', desc: `Tous les items entrants dans le nœud actuel` });
+    rest = rest.slice(6);
+  }
+
+  // ── $now ──
+  else if (rest.startsWith('$now')) {
+    tokens.push({ type:'dollar', code: '$now', desc: `Date et heure actuelles (objet Luxon DateTime)` });
+    rest = rest.slice(4);
+  }
+
+  // ── $execution ──
+  else if (rest.startsWith('$execution')) {
+    tokens.push({ type:'dollar', code: '$execution', desc: `Métadonnées de l'exécution en cours` });
+    rest = rest.slice(10);
+  }
+
+  // ── $workflow ──
+  else if (rest.startsWith('$workflow')) {
+    tokens.push({ type:'dollar', code: '$workflow', desc: `Informations sur le workflow en cours (nom, ID…)` });
+    rest = rest.slice(9);
+  }
+
+  // ── $prevNode ──
+  else if (rest.startsWith('$prevNode')) {
+    tokens.push({ type:'dollar', code: '$prevNode', desc: `Nom et infos du nœud précédent` });
+    rest = rest.slice(9);
+  }
+
+  // ── Parcourir le reste token par token ──
+  while (rest.length > 0) {
+
+    // .item
+    if (rest.startsWith('.item') && (rest.length === 5 || /^\.item[.\[]/.test(rest))) {
+      tokens.push({ type:'key', code: '.item', desc: `L'item lié entre ce nœud et le nœud référencé` });
+      rest = rest.slice(5); continue;
+    }
+
+    // .json
+    if (rest.startsWith('.json') && (rest.length === 5 || /^\.json[.\[]/.test(rest))) {
+      tokens.push({ type:'key', code: '.json', desc: `Accède à l'objet de données JSON de l'item` });
+      rest = rest.slice(5); continue;
+    }
+
+    // .all() / .first() / .last()
+    const builtinM = rest.match(/^\.(\w+)\(\)/);
+    if (builtinM) {
+      const m = builtinM[1];
+      const descs = {
+        all:   'Retourne tous les items entrants sous forme de tableau',
+        first: 'Retourne uniquement le premier item entrant',
+        last:  'Retourne uniquement le dernier item entrant',
+        toISO: 'Convertit la date en format ISO 8601 (ex: 2024-01-15T09:00:00Z)',
+        toISODate: 'Retourne uniquement la partie date ISO (ex: 2024-01-15)',
+      };
+      tokens.push({ type:'method', code: `.${m}()`, desc: descs[m] || `Appelle la méthode <code style="color:#FF9F43">${m}()</code>` });
+      rest = rest.slice(builtinM[0].length); continue;
+    }
+
+    // .method(args)  ex: .format('yyyy-MM-dd')  .plus({days:7})
+    const methodM = rest.match(/^\.(\w+)\(([^)]*)\)/);
+    if (methodM) {
+      const [full, name, args] = methodM;
+      const descs = {
+        format:  `Formate la date selon le masque <strong style="color:#FF9F43">${escHTML(args)}</strong>`,
+        plus:    `Ajoute une durée à la date (ex: ${escHTML(args)})`,
+        minus:   `Soustrait une durée à la date (ex: ${escHTML(args)})`,
+        split:   `Découpe le texte en tableau en utilisant <strong style="color:#FF9F43">${escHTML(args)}</strong> comme séparateur`,
+        join:    `Regroupe les éléments du tableau en texte avec <strong style="color:#FF9F43">${escHTML(args)}</strong>`,
+        replace: `Remplace une valeur dans le texte`,
+        includes:`Vérifie si la valeur contient <strong style="color:#FF9F43">${escHTML(args)}</strong>`,
+        trim:    `Supprime les espaces en début et fin de texte`,
+        toLowerCase: `Convertit le texte en minuscules`,
+        toUpperCase: `Convertit le texte en majuscules`,
+      };
+      tokens.push({ type:'method', code: full, desc: descs[name] || `Appelle la méthode <strong style="color:#FF9F43">${name}()</strong> avec les paramètres <code>${escHTML(args)}</code>` });
+      rest = rest.slice(full.length); continue;
+    }
+
+    // ["key"] bracket notation
+    const bracketM = rest.match(/^\[["']([^"']+)["']\]/);
+    if (bracketM) {
+      tokens.push({ type:'key', code: `["${bracketM[1]}"]`, desc: `Accède au champ <strong style="color:#6EC6F5">"${escHTML(bracketM[1])}"</strong> (notation crochets — utilisée quand le nom contient des tirets ou espaces)` });
+      rest = rest.slice(bracketM[0].length); continue;
+    }
+
+    // [index] numeric
+    const indexM = rest.match(/^\[(\d+)\]/);
+    if (indexM) {
+      const idx = parseInt(indexM[1]);
+      const ordinal = idx === 0 ? 'premier' : idx === 1 ? 'deuxième' : `${idx+1}ème`;
+      tokens.push({ type:'key', code: `[${idx}]`, desc: `Prend le <strong style="color:#6EC6F5">${ordinal} élément</strong> du tableau (index ${idx})` });
+      rest = rest.slice(indexM[0].length); continue;
+    }
+
+    // .property (dot notation)
+    const propM = rest.match(/^\.([a-zA-Z_$][a-zA-Z0-9_$]*)/);
+    if (propM) {
+      // Propriétés connues
+      const known = {
+        id:        'Identifiant unique',
+        name:      'Nom',
+        email:     'Adresse email',
+        output:    "Contenu de sortie (souvent la réponse d'un agent IA)",
+        text:      'Contenu textuel',
+        content:   'Contenu',
+        message:   'Message',
+        data:      'Données',
+        body:      'Corps de la requête ou réponse',
+        result:    'Résultat',
+        status:    'Statut',
+        url:       'URL',
+        title:     'Titre',
+        value:     'Valeur',
+        price:     'Prix',
+        userId:    'Identifiant utilisateur',
+        token:     "Token d'authentification",
+      };
+      const desc = known[propM[1]]
+        ? `Accède au champ <strong style="color:#6EC6F5">"${escHTML(propM[1])}"</strong> — <em>${known[propM[1]]}</em>`
+        : `Accède au champ <strong style="color:#6EC6F5">"${escHTML(propM[1])}"</strong>`;
+      tokens.push({ type:'key', code: `.${propM[1]}`, desc });
+      rest = rest.slice(propM[0].length); continue;
+    }
+
+    // Comparateurs  > >= < <= === !==
+    const compM = rest.match(/^\s*(===|!==|>=|<=|>|<)\s*(.+)/);
+    if (compM) {
+      const opLabels = { '>':'supérieur à', '>=':'supérieur ou égal à', '<':'inférieur à', '<=':'inférieur ou égal à', '===':'égal à (strict)', '!==':'différent de' };
+      tokens.push({ type:'op', code: compM[1], desc: `Opérateur de comparaison : <strong style="color:#FFD166">${opLabels[compM[1]] || compM[1]}</strong>` });
+      tokens.push({ type:'value', code: compM[2].trim(), desc: `Valeur de comparaison` });
+      break;
+    }
+
+    // Si rien ne match, on sort
+    break;
+  }
+
+  return tokens;
+}
+
+function buildSentence(tokens, expr) {
+  if (!tokens.length) return `Expression non reconnue — vérifie la syntaxe.`;
+
+  // Structure return [{json:{}}]
+  if (tokens.some(t => t.code === 'json:' || t.code === 'return')) {
+    const fieldTokens = tokens.filter(t => t.type === 'value' || (t.type === 'dollar' && t.code !== 'json:'));
+    const fieldNames = fieldTokens.map(t => {
+      const m = t.code.match(/^(\w+)\s*:/);
+      return m ? `<strong style="color:#6EC6F5">"${m[1]}"</strong>` : null;
+    }).filter(Boolean);
+    const hasReturn = tokens.some(t => t.code === 'return');
+    const prefix = hasReturn ? 'Retourner au nœud suivant' : 'Fournir au nœud suivant';
+    if (fieldNames.length)
+      return `${prefix} un item contenant les champs ${fieldNames.join(', ')}`;
+    return `${prefix} un item n8n avec des données dans la clé <code style="color:#C8F135">json</code>`;
+  }
+
+  // const/let/var assignment
+  if (tokens.some(t => t.code === '=' && t.type === 'op') && tokens[0]?.type === 'op' && ['const','let','var'].includes(tokens[0]?.code)) {
+    const kw = tokens[0].code;
+    const name = tokens[1]?.code;
+    return `Déclarer une variable <strong style="color:#6EC6F5">"${escHTML(name)}"</strong> avec <strong>${kw}</strong> et lui assigner une valeur`;
+  }
+
+  // Ternaire
+  if (tokens.some(t => t.code === '?')) {
+    const cond = tokens[0].code;
+    const ifT  = tokens[2]?.code;
+    const ifF  = tokens[4]?.code;
+    return `Si <strong>${escHTML(cond)}</strong> est vrai, retourner <strong style="color:#C8F135">${escHTML(ifT||'')}</strong>, sinon <strong style="color:#F25C78">${escHTML(ifF||'')}</strong>`;
+  }
+
+  const parts = [];
+  let nodeRef = null;
+
+  tokens.forEach(t => {
+    if (t.type === 'node') {
+      const m = t.code.match(/\$\(['"](.+?)['"]\)/);
+      nodeRef = m ? m[1] : t.code;
+    }
+    if (t.type === 'dollar') {
+      if (t.code === '$json')       parts.push(`les données de l'item courant`);
+      if (t.code === '$input')      parts.push(`les items entrants`);
+      if (t.code === '$now')        parts.push(`la date et heure actuelles`);
+      if (t.code === '$execution')  parts.push(`les métadonnées d'exécution`);
+      if (t.code === '$workflow')   parts.push(`les infos du workflow`);
+      if (t.code === '$prevNode')   parts.push(`les infos du nœud précédent`);
+    }
+    if (t.code === '.item')  { /* intégré dans la phrase du node */ }
+    if (t.code === '.json')  { /* intégré */ }
+    if (t.code === '.all()') parts.push(`retourner tous les items`);
+    if (t.code === '.first()') parts.push(`prendre le premier item`);
+    if (t.code === '.last()') parts.push(`prendre le dernier item`);
+  });
+
+  // Construire la phrase principale
+  const keyTokens = tokens.filter(t => t.type === 'key' && t.code !== '.item' && t.code !== '.json');
+  const methodTokens = tokens.filter(t => t.type === 'method');
+  const compTokens = tokens.filter(t => t.type === 'op' || t.type === 'value');
+
+  let sentence = '';
+
+  if (nodeRef) {
+    const fields = keyTokens.map(t => {
+      const m = t.code.match(/[.\["']([a-zA-Z0-9_$]+)["\]]?/);
+      return m ? `<strong style="color:#6EC6F5">"${m[1]}"</strong>` : `<strong style="color:#6EC6F5">${escHTML(t.code)}</strong>`;
+    });
+    sentence = `Prendre la valeur du champ ${fields.join(' → ')} produit par le nœud <strong style="color:#A78BFA">"${escHTML(nodeRef)}"</strong>`;
+  } else if (expr.startsWith('$json')) {
+    const fields = keyTokens.map(t => {
+      const m = t.code.match(/[.\["']([a-zA-Z0-9_$-]+)["\]]?/);
+      return m ? `<strong style="color:#6EC6F5">"${m[1]}"</strong>` : `<strong style="color:#6EC6F5">${escHTML(t.code)}</strong>`;
+    });
+    if (fields.length)
+      sentence = `Accéder au champ ${fields.join(' → ')} dans les données de l'item courant`;
+    else
+      sentence = `Accéder aux données JSON de l'item courant`;
+  } else if (expr.startsWith('$input')) {
+    if (expr.includes('.all()'))   sentence = `Récupérer tous les items entrants sous forme de tableau`;
+    else if (expr.includes('.first()')) sentence = `Récupérer uniquement le premier item entrant`;
+    else if (expr.includes('.last()'))  sentence = `Récupérer uniquement le dernier item entrant`;
+    else sentence = `Accéder aux items entrants dans le nœud actuel`;
+  } else if (expr.startsWith('$now')) {
+    if (methodTokens.length) sentence = `Formater ou manipuler la date/heure actuelle`;
+    else sentence = `Obtenir la date et l'heure actuelles`;
+  } else if (expr.startsWith('$execution')) {
+    sentence = `Lire les métadonnées de l'exécution en cours`;
+  } else {
+    sentence = `Expression reconnue — voir la décomposition ci-dessous`;
+  }
+
+  // Ajouter méthodes finales
+  if (methodTokens.length && !expr.startsWith('$now') && !expr.startsWith('$input')) {
+    sentence += ` puis appliquer <strong style="color:#FF9F43">${escHTML(methodTokens.map(t=>t.code).join(''))}</strong>`;
+  }
+
+  // Comparaison
+  if (compTokens.length === 2) {
+    sentence += ` et vérifier si c'est ${compTokens[0].code} <strong style="color:#FFD166">${escHTML(compTokens[1].code)}</strong>`;
+  }
+
+  return sentence;
+}
+
+function getTip(tokens) {
+  if (tokens.some(t => t.code === 'json:' || t.code === 'return'))
+    return 'Format obligatoire du nœud Code n8n. Chaque objet dans le tableau = un item qui sortira du nœud. Sans return, aucune donnée ne passe au nœud suivant.';
+  if (tokens.some(t => t.code === '=' && ['const','let','var'].includes(tokens[0]?.code)))
+    return 'Préférer const par défaut. Utiliser let uniquement si la valeur doit être réassignée plus loin.';
+  if (tokens.some(t => t.type === 'node'))
+    return 'Le nom entre guillemets doit correspondre exactement au nom du nœud dans ton canvas n8n (casse comprise).';
+  if (tokens.some(t => t.code === '.all()'))
+    return '$input.all() retourne un tableau — utilise .map() ou une boucle pour traiter chaque item.';
+  if (tokens.some(t => t.code?.includes('format')))
+    return 'Les formats de date utilisent la syntaxe Luxon : yyyy (année), MM (mois), dd (jour), HH (heure), mm (minutes).';
+  if (tokens.some(t => t.code === '?'))
+    return "L'opérateur ternaire est un if/else en une ligne. Pratique dans les expressions {{ }} mais à éviter si la logique est complexe — utilise plutôt le nœud Code.";
+  return null;
+}
+
+
 const i18n = {
   fr: {
     'subtitle': 'Cliquez sur un nœud pour voir sa configuration détaillée',
@@ -1480,6 +2164,7 @@ const i18n = {
     's6.expr.ternary': 'ternary', 's6.expr.methods': 'méthodes',
     's6.expr.types': 'Types : String · Number · Boolean · Array · Object',
     's6.jsbtn': 'JavaScript Bases — comprendre le code n8n',
+    's6.decoderbtn': '🔍 Décodeur d\'expressions',
     's6.settings.label': 'Configuration', 's6.settings.title': 'Node Settings &amp; Erreurs',
     's6.always-output': 'Retourne un item vide ⚠️ risque boucle IF',
     's6.exec-once': 'Traite seulement le 1er item, ignore les suivants',
@@ -1580,6 +2265,7 @@ const i18n = {
     's6.expr.ternary': 'ternary', 's6.expr.methods': 'methods',
     's6.expr.types': 'Types: String · Number · Boolean · Array · Object',
     's6.jsbtn': 'JavaScript Basics — understand n8n code',
+    's6.decoderbtn': '🔍 Expression Decoder',
     's6.settings.label': 'Configuration', 's6.settings.title': 'Node Settings &amp; Errors',
     's6.always-output': 'Returns an empty item ⚠️ IF loop risk',
     's6.exec-once': 'Processes only the first item, ignores the rest',
@@ -1624,6 +2310,21 @@ function setLang(lang) {
 
 function getLang() { return currentLang; }
 
+// ── DECODER MODAL ─────────────────────────────────────────
+function openDecoderModal() {
+  document.getElementById('decoder-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('decoder-input').focus(), 100);
+}
+
+function closeDecoderModal(e) {
+  if (e.target === document.getElementById('decoder-modal')) closeDecoderModalDirect();
+}
+
+function closeDecoderModalDirect() {
+  document.getElementById('decoder-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
 
 function openJSModal() {
   document.getElementById('js-modal').classList.add('active');
@@ -1649,6 +2350,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeModalDirect();
     closeJSModal();
+    closeDecoderModalDirect();
   }
 });
 </script>
@@ -2192,6 +2894,109 @@ JSON.<span class="fn">stringify</span>(<span class="var">user</span>, <span clas
           <div class="js-arrow"><span class="arrow">→</span> <strong style="color:var(--text)">Retenir :</strong> JSON = le format de transport. JavaScript = le langage que vous utilisez pour manipuler ces données dans n8n.</div>
         </div>
 
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- ═══════════════ DECODER MODAL ═══════════════ -->
+<div class="modal-overlay" id="decoder-modal" onclick="closeDecoderModal(event)">
+  <div class="modal" style="width:620px;max-width:96vw;max-height:88vh;">
+    <div class="modal-header">
+      <div class="modal-icon" style="background:rgba(200,241,53,0.12);color:var(--lime);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </div>
+      <div class="modal-header-text">
+        <div class="modal-node-name" style="color:var(--lime);">Décodeur d'expressions n8n</div>
+        <div class="modal-node-cat">Colle une expression — je l'explique en langage naturel</div>
+      </div>
+      <button class="modal-close" onclick="closeDecoderModalDirect()">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Input -->
+      <div style="display:flex;gap:0.6rem;margin-bottom:1rem;align-items:flex-start;">
+        <textarea
+          id="decoder-input"
+          placeholder="Colle une expression ou un bloc de code JS…"
+          rows="3"
+          style="flex:1;background:#0a0a10;border:1px solid var(--border);border-radius:8px;
+                 padding:0.65rem 1rem;font-family:'Space Mono',monospace;font-size:0.75rem;
+                 color:var(--lime);outline:none;transition:border-color 0.15s;
+                 resize:vertical;line-height:1.7;min-height:52px;"
+          oninput="decodeExpr(this.value)"
+          onfocus="this.style.borderColor='var(--lime)'"
+          onblur="this.style.borderColor='var(--border)'"
+        ></textarea>
+        <button onclick="document.getElementById('decoder-input').value='';decodeExpr('')"
+          style="background:var(--card2);border:1px solid var(--border);border-radius:8px;
+                 padding:0.5rem 0.7rem;color:var(--muted);cursor:pointer;font-size:0.85rem;
+                 transition:color 0.15s;flex-shrink:0;margin-top:0;"
+          onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">✕</button>
+      </div>
+
+      <!-- Mode badge -->
+      <div id="decoder-mode-badge" style="display:none;margin-bottom:0.8rem;">
+        <span id="decoder-mode-label" style="font-family:'Space Mono',monospace;font-size:0.6rem;
+          text-transform:uppercase;letter-spacing:2px;padding:0.2rem 0.6rem;border-radius:20px;"></span>
+      </div>
+
+      <!-- Résultat -->
+      <div id="decoder-result" style="display:none;">
+        <div id="decoder-sentence"
+          style="background:rgba(200,241,53,0.07);border:1px solid rgba(200,241,53,0.2);
+                 border-radius:8px;padding:0.85rem 1rem;font-size:0.83rem;color:var(--text);
+                 line-height:1.7;margin-bottom:1rem;">
+        </div>
+        <div class="modal-section-title" id="decoder-breakdown-title" style="margin-bottom:0.6rem;">Décomposition</div>
+        <div id="decoder-tokens" style="display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1rem;"></div>
+        <div id="decoder-tip" class="modal-tip" style="display:none;"></div>
+      </div>
+
+      <!-- État vide -->
+      <div id="decoder-empty"
+        style="text-align:center;padding:1.5rem 1rem;color:var(--muted);
+               font-family:'Space Mono',monospace;font-size:0.72rem;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">🔍</div>
+        <div>Colle une expression ou un bloc de code</div>
+        <div style="margin-top:0.3rem;font-size:0.62rem;opacity:0.6;">1 ligne → décomposition · plusieurs lignes → explication ligne par ligne</div>
+      </div>
+
+      <!-- Exemples -->
+      <div style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border);">
+        <div class="modal-section-title" style="margin-bottom:0.5rem;">Expressions (1 ligne)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.9rem;">
+          <span class="decoder-example" onclick="tryExample(this)">$('AI Agent').item.json.output</span>
+          <span class="decoder-example" onclick="tryExample(this)">$json.email</span>
+          <span class="decoder-example" onclick="tryExample(this)">$json["first_name"]</span>
+          <span class="decoder-example" onclick="tryExample(this)">$now.format('yyyy-MM-dd')</span>
+          <span class="decoder-example" onclick="tryExample(this)">$input.all()</span>
+          <span class="decoder-example" onclick="tryExample(this)">$('Webhook').item.json.body.userId</span>
+          <span class="decoder-example" onclick="tryExample(this)">$json.prix > 100 ? "cher" : "abordable"</span>
+          <span class="decoder-example" onclick="tryExample(this)">$input.first().json.name</span>
+          <span class="decoder-example" onclick="tryExample(this)">$now.plus({days:7}).toISO()</span>
+          <span class="decoder-example" onclick="tryExample(this)">[{ json: { status: 'ok', result: {...} }}]</span>
+          <span class="decoder-example" onclick="tryExample(this)">const items = $input.all()</span>
+        </div>
+        <div class="modal-section-title" style="margin-bottom:0.5rem;">Blocs de code (plusieurs lignes)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span class="decoder-example" onclick="tryExample(this)" style="white-space:pre;">const items = $input.all();
+return items.map((item) => ({
+  json: { ...item.json, done: true }
+}));</span>
+          <span class="decoder-example" onclick="tryExample(this)" style="white-space:pre;">const name = $json.firstName + ' ' + $json.lastName;
+const email = $json.email.toLowerCase().trim();
+return [{ json: { name, email } }];</span>
+          <span class="decoder-example" onclick="tryExample(this)" style="white-space:pre;">const items = $input.all();
+const filtered = items.filter((i) => i.json.status === 'active');
+return filtered;</span>
+          <span class="decoder-example" onclick="tryExample(this)" style="white-space:pre;">if ($json.score > 80) {
+  return [{ json: { label: 'high', score: $json.score } }];
+} else {
+  return [{ json: { label: 'low', score: $json.score } }];
+}</span>
+        </div>
       </div>
 
     </div>
